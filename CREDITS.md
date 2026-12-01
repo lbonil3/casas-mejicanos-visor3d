@@ -19,4 +19,18 @@ El vidrio no usa textura: es un material con transmisión física (`KHR_material
 
 El terreno, la calle y la acera son colores planos, no fotografías.
 
+### Edificio de 4 apartamentos (`public/ar/` y `public/apartamentos/`)
+
+Usa las texturas anteriores (repello exterior e interior, concreto alisado, cerámica en baños y escalera, madera) y estas otras de Poly Haven, también **CC0**, en 1K JPG recomprimidas:
+
+| Uso en el modelo | Asset | Baldosa |
+| --- | --- | --- |
+| Enchape de ladrillo del núcleo de escalera | [Large Red Bricks](https://polyhaven.com/a/large_red_bricks) | 2.00 m |
+| Grama del jardín común | [Leafy Grass](https://polyhaven.com/a/leafy_grass) | 2.00 m |
+| Techo de lámina | [Corrugated Iron](https://polyhaven.com/a/corrugated_iron) | 1.12 m |
+| Adoquín de senderos | [Concrete Pavers](https://polyhaven.com/a/concrete_pavers) | 1.92 m |
+| Porcelanato de apartamentos | [Marble 01](https://polyhaven.com/a/marble_01) | 1.50 m |
+
+En el repello y el concreto alisado se aclaró el tono del albedo para acercarlo a la pintura clara del proyecto.
+
 Three.js se usa bajo la licencia MIT. El modelo geométrico sale del DXF del anteproyecto (rev. 4j), incluido en `dxf/`.
