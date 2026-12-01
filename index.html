@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Casas mínimas · Mejicanos — visor 3D</title>
+    <meta
+      name="description"
+      content="Visor 3D del anteproyecto versión mínima rev. 4j: tres casas en fila en Mejicanos, San Salvador."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="viewport"></div>
+    <div id="compass" title="Norte">
+      <span>N</span>
+      <i></i>
+    </div>
+    <aside id="panel">
+      <header>
+        <p class="kicker">Anteproyecto · rev. 4j</p>
+        <h1>Casas mínimas</h1>
+        <p class="place">Pje. Quinta Amalia y Av. Santiago<br />Mejicanos, San Salvador</p>
+        <p class="lot" id="lot-line"></p>
+      </header>
+
+      <section>
+        <h2>Vistas</h2>
+        <div class="row" id="views">
+          <button type="button" data-view="conjunto">Conjunto</button>
+          <button type="button" data-view="calle">Desde la calle</button>
+          <button type="button" data-view="pb">Planta baja</button>
+          <button type="button" data-view="pa">Planta alta</button>
+          <button type="button" data-view="azotea">Azotea</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Casas</h2>
+        <div class="checks" id="houses">
+          <label><input type="checkbox" data-house="C1" checked /> Casa 1</label>
+          <label><input type="checkbox" data-house="C2" checked /> Casa 2</label>
+          <label><input type="checkbox" data-house="C3" checked /> Casa 3</label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Plantas</h2>
+        <div class="checks" id="floors">
+          <label><input type="checkbox" data-floor="PB" checked /> Planta baja <small>NPT ±0.00</small></label>
+          <label><input type="checkbox" data-floor="PA" checked /> Planta alta <small>NPT +3.00</small></label>
+          <label><input type="checkbox" data-floor="AZ" checked /> Azotea <small>NPT +6.00</small></label>
+        </div>
+        <label class="checkline">
+          <input type="checkbox" id="hide-slabs" />
+          Ocultar losas (ver el interior)
+        </label>
+        <label class="checkline">
+          <input type="checkbox" id="show-labels" checked />
+          Nombres y áreas
+        </label>
+      </section>
+
+      <section>
+        <h2>Corte</h2>
+        <label class="slider">
+          <span>Norte – sur</span>
+          <input id="cut-ns" type="range" min="0" max="100" value="100" />
+        </label>
+        <label class="slider">
+          <span>Altura</span>
+          <input id="cut-h" type="range" min="0" max="100" value="100" />
+        </label>
+        <p class="hint">Arrastra para seccionar el conjunto. Al máximo no hay corte.</p>
+      </section>
+
+      <section>
+        <h2>Sol</h2>
+        <label class="slider">
+          <span>Hora <b id="sun-hour">12:00</b></span>
+          <input id="sun-hour-input" type="range" min="6" max="18" step="0.25" value="12" />
+        </label>
+        <label class="slider">
+          <span>Mes</span>
+          <select id="sun-month">
+            <option value="2">Marzo (equinoccio)</option>
+            <option value="5" selected>Junio</option>
+            <option value="8">Septiembre</option>
+            <option value="11">Diciembre</option>
+          </select>
+        </label>
+        <p class="hint" id="sun-readout">Latitud 13.7° N · posición solar simplificada.</p>
+      </section>
+
+      <section>
+        <h2>Medir</h2>
+        <div class="row">
+          <button type="button" id="measure-btn">Medir distancia</button>
+          <button type="button" id="measure-clear">Borrar</button>
+        </div>
+        <p class="hint" id="measure-readout">Clic en dos puntos del modelo.</p>
+      </section>
+
+      <details>
+        <summary>Qué está aproximado</summary>
+        <ul id="approx"></ul>
+      </details>
+
+      <footer>
+        <p>
+          Modelo generado desde el DXF de planos (rev. 4j). No sustituye los planos firmados por el
+          arquitecto o ingeniero responsable.
+        </p>
+        <p class="joints">Juntas sísmicas en x = 9.00 m y x = 17.75 m (10 cm).</p>
+      </footer>
+    </aside>
+    <div id="loading">Cargando el modelo…</div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

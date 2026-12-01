@@ -1,0 +1,222 @@
+[
+  {
+    "key": "bloque",
+    "id": "concrete_block_wall",
+    "name": "Concrete Block Wall",
+    "authors": {
+      "Charlotte Baglioni": "All"
+    },
+    "use": "Muros de bloque en las medianeras (junta sísmica)",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/concrete_block_wall",
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "tileMeters": 2,
+    "maps": {
+      "diff": "textures/bloque_diff.jpg",
+      "nor": "textures/bloque_nor.jpg",
+      "rough": "textures/bloque_rough.jpg",
+      "ao": "textures/bloque_ao.jpg"
+    }
+  },
+  {
+    "key": "repello_ext",
+    "id": "white_stucco_02",
+    "name": "White Stucco 02",
+    "authors": {
+      "Dimitrios Savva": "All"
+    },
+    "use": "Repello exterior de fachadas y pretiles",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/white_stucco_02",
+    "dimensions_mm": [
+      1800.0000715255737,
+      1800.0000715255737
+    ],
+    "tileMeters": 1.8000000715255737,
+    "maps": {
+      "diff": "textures/repello_ext_diff.jpg",
+      "nor": "textures/repello_ext_nor.jpg",
+      "rough": "textures/repello_ext_rough.jpg",
+      "ao": "textures/repello_ext_ao.jpg"
+    }
+  },
+  {
+    "key": "repello_int",
+    "id": "white_plaster_02",
+    "name": "White Plaster 02",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "use": "Repello interior de tabiques",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/white_plaster_02",
+    "dimensions_mm": [
+      1000,
+      1000
+    ],
+    "tileMeters": 1,
+    "maps": {
+      "diff": "textures/repello_int_diff.jpg",
+      "nor": "textures/repello_int_nor.jpg",
+      "rough": "textures/repello_int_rough.jpg",
+      "ao": "textures/repello_int_ao.jpg"
+    }
+  },
+  {
+    "key": "concreto",
+    "id": "concrete_floor_02",
+    "name": "Concrete Floor 02",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "use": "Losas, columnas y base de tanque, concreto expuesto",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/concrete_floor_02",
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "tileMeters": 2,
+    "maps": {
+      "diff": "textures/concreto_diff.jpg",
+      "nor": "textures/concreto_nor.jpg",
+      "rough": "textures/concreto_rough.jpg",
+      "ao": "textures/concreto_ao.jpg"
+    }
+  },
+  {
+    "key": "concreto_piso",
+    "id": "smooth_concrete_floor",
+    "name": "Smooth Concrete Floor",
+    "authors": {
+      "Dimitrios Savva": "All"
+    },
+    "use": "Piso de cochera",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/smooth_concrete_floor",
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "tileMeters": 2,
+    "maps": {
+      "diff": "textures/concreto_piso_diff.jpg",
+      "nor": "textures/concreto_piso_nor.jpg",
+      "rough": "textures/concreto_piso_rough.jpg",
+      "ao": "textures/concreto_piso_ao.jpg"
+    }
+  },
+  {
+    "key": "ceramica",
+    "id": "floor_tiles_08",
+    "name": "Floor Tiles 08",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "use": "Piso cerámico de las áreas habitables",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/floor_tiles_08",
+    "dimensions_mm": [
+      1500,
+      1500
+    ],
+    "tileMeters": 1.5,
+    "maps": {
+      "diff": "textures/ceramica_diff.jpg",
+      "nor": "textures/ceramica_nor.jpg",
+      "rough": "textures/ceramica_rough.jpg",
+      "ao": "textures/ceramica_ao.jpg"
+    }
+  },
+  {
+    "key": "membrana",
+    "id": "concrete_floor_painted",
+    "name": "Concrete Floor Painted",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "use": "Acabado transitable de azotea (aproximación visual del impermeabilizante)",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/concrete_floor_painted",
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "tileMeters": 2,
+    "maps": {
+      "diff": "textures/membrana_diff.jpg",
+      "nor": "textures/membrana_nor.jpg",
+      "rough": "textures/membrana_rough.jpg",
+      "ao": "textures/membrana_ao.jpg"
+    }
+  },
+  {
+    "key": "teja",
+    "id": "clay_roof_tiles",
+    "name": "Clay Roof Tiles",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "use": "Teja de barro, solo en la cubierta inclinada aproximada de la caseta",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/clay_roof_tiles",
+    "dimensions_mm": [
+      4000,
+      4000
+    ],
+    "tileMeters": 4,
+    "maps": {
+      "diff": "textures/teja_diff.jpg",
+      "nor": "textures/teja_nor.jpg",
+      "rough": "textures/teja_rough.jpg",
+      "ao": "textures/teja_ao.jpg"
+    }
+  },
+  {
+    "key": "madera",
+    "id": "fine_grained_wood",
+    "name": "Fine Grained Wood",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "use": "Puertas y marcos de ventana",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/fine_grained_wood",
+    "dimensions_mm": [
+      600.0000238418579,
+      600.0000238418579
+    ],
+    "tileMeters": 0.6000000238418579,
+    "maps": {
+      "diff": "textures/madera_diff.jpg",
+      "nor": "textures/madera_nor.jpg",
+      "rough": "textures/madera_rough.jpg",
+      "ao": "textures/madera_ao.jpg"
+    }
+  },
+  {
+    "key": "metal",
+    "id": "metal_plate",
+    "name": "Metal Plate",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "use": "Celosía, barandales y portón",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/metal_plate",
+    "dimensions_mm": [
+      500,
+      500
+    ],
+    "tileMeters": 0.5,
+    "maps": {
+      "diff": "textures/metal_diff.jpg",
+      "nor": "textures/metal_nor.jpg",
+      "rough": "textures/metal_rough.jpg",
+      "ao": "textures/metal_ao.jpg"
+    }
+  }
+]

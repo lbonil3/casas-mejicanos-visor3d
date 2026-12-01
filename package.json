@@ -1,0 +1,25 @@
+{
+  "name": "casas-mejicanos-visor3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "extract": "python3 scripts/extract_dxf.py",
+    "textures": "node scripts/fetch-textures.mjs",
+    "gltf": "node scripts/build-gltf.mjs",
+    "model": "python3 scripts/extract_dxf.py && node scripts/build-gltf.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "sharp": "^0.35.6",
+    "three-bvh-csg": "^0.0.19",
+    "vite": "^8.4.0"
+  }
+}
