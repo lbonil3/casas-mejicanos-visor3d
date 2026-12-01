@@ -51,6 +51,15 @@ También se puede publicar el sitio estático en Vercel o Netlify:
 
 Sin esa variable, los assets buscan el prefijo `/casas-mejicanos-visor3d/` y no cargan en la raíz del dominio.
 
+## Opción edificio de 4 apartamentos: realidad aumentada
+
+Además del visor de las tres casas, el sitio publica la alternativa de **edificio de 4 apartamentos** (PB de parqueo + 2 niveles, techo de lámina):
+
+- **Realidad aumentada:** [https://lbonil3.github.io/casas-mejicanos-visor3d/ar/](https://lbonil3.github.io/casas-mejicanos-visor3d/ar/). En iPhone/iPad (Safari) abre AR Quick Look con tres versiones USDZ: maqueta 1:50, maqueta abierta 1:50 (sin techo ni nivel 2) y tamaño real 1:1. En Android usa `<model-viewer>` con Scene Viewer / WebXR.
+- **Modelo 3D navegable:** [https://lbonil3.github.io/casas-mejicanos-visor3d/apartamentos/](https://lbonil3.github.io/casas-mejicanos-visor3d/apartamentos/) (página autocontenida, con recorrido a pie).
+
+Los archivos están en `public/ar/` y `public/apartamentos/`; Vite los copia tal cual a `dist/`, así que no cambian el build del visor de las casas.
+
 ## Qué se puede hacer en el visor
 
 - Orbitar, hacer zoom y desplazar, con botones en pantalla (acercar, alejar, girar, flechas) y vistas frente, atrás, izquierda, derecha, arriba e isométrica.

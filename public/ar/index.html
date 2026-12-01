@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Edificio de 4 apartamentos · Realidad aumentada</title>
+<meta name="theme-color" content="#1d2329">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  :root { --ink:#1d2329; --muted:#5d6670; --line:#e3e0da; --paper:#f7f5f1; --brick:#a9583a; --accent:#1f5f8b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--paper); }
+  header { padding:22px 20px 8px; max-width:880px; margin:auto; }
+  .eyebrow { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--brick); font-weight:600; }
+  h1 { font-size:26px; line-height:1.15; margin:6px 0 6px; }
+  header p { margin:0; color:var(--muted); font-size:15px; line-height:1.45; }
+  main { max-width:880px; margin:auto; padding:0 16px 40px; }
+  model-viewer { width:100%; height:52vh; min-height:320px; background:linear-gradient(#e9eef2,#f7f5f1); border-radius:16px; margin-top:14px; --poster-color:transparent; }
+  .row { display:flex; gap:8px; margin:10px 0 4px; flex-wrap:wrap; }
+  .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font-size:14px; cursor:pointer; color:var(--ink); }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  h2 { font-size:18px; margin:26px 4px 4px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 4px 12px; line-height:1.45; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; text-decoration:none; color:inherit; display:block; }
+  .card img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; background:#e9eef2; }
+  .card .t { padding:12px 14px 14px; }
+  .card b { display:block; font-size:16px; }
+  .card span { display:block; color:var(--muted); font-size:13.5px; margin-top:3px; line-height:1.4; }
+  .card .go { margin-top:10px; display:inline-block; background:var(--accent); color:#fff; font-weight:600; font-size:14px; padding:8px 12px; border-radius:10px; }
+  ol { padding-left:20px; color:var(--ink); font-size:15px; line-height:1.55; }
+  .note { font-size:12.5px; color:var(--muted); margin-top:22px; line-height:1.45; border-top:1px solid var(--line); padding-top:12px; }
+  .ar-btn { position:absolute; right:12px; bottom:12px; background:var(--accent); color:#fff; border:0; border-radius:10px; padding:10px 14px; font-weight:600; font-size:14px; }
+  a.link { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Anteproyecto · Mejicanos, San Salvador</div>
+  <h1>Edificio de 4 apartamentos en realidad aumentada</h1>
+  <p>Planta baja de parqueo, dos niveles con 2 apartamentos de 2 dormitorios cada uno y techo de lámina. Ponelo sobre una mesa como maqueta o a tamaño real en el terreno.</p>
+</header>
+<main>
+  <model-viewer id="mv" src="edificio.glb" ios-src="edificio_maqueta.usdz" alt="Modelo 3D del edificio de apartamentos"
+    camera-controls touch-action="pan-y" shadow-intensity="0.8" exposure="1.0" environment-image="neutral"
+    camera-orbit="35deg 62deg auto" auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg"
+    ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto">
+    <button slot="ar-button" class="ar-btn">Ver en mi espacio</button>
+  </model-viewer>
+  <div class="row">
+    <button class="chip on" data-src="edificio.glb">Completo</button>
+    <button class="chip" data-src="edificio_abierto.glb">Abierto (sin techo ni nivel 2)</button>
+  </div>
+
+  <h2>En iPhone o iPad</h2>
+  <p class="sub">Abrí esta página en Safari y tocá una tarjeta. Se abre la cámara (AR Quick Look): apuntá al piso o a una mesa hasta que aparezca el modelo.</p>
+  <div class="cards">
+    <a class="card" rel="ar" href="edificio_maqueta.usdz#allowsContentScaling=1">
+      <img src="thumb_maqueta.jpg" alt="Maqueta completa">
+      <div class="t"><b>Maqueta 1:50 sobre la mesa</b><span>Unos 55 cm de largo. Rodeala para ver fachadas y techo.</span><span class="go">Abrir en AR</span></div>
+    </a>
+    <a class="card" rel="ar" href="edificio_abierto.usdz#allowsContentScaling=1">
+      <img src="thumb_abierta.jpg" alt="Maqueta abierta">
+      <div class="t"><b>Maqueta abierta 1:50</b><span>Sin techo ni nivel 2: se ven los apartamentos amueblados del nivel 1, la escalera y el parqueo.</span><span class="go">Abrir en AR</span></div>
+    </a>
+    <a class="card" rel="ar" href="edificio_real.usdz#allowsContentScaling=0">
+      <img src="thumb_real.jpg" alt="Tamaño real">
+      <div class="t"><b>Tamaño real 1:1</b><span>25 × 12 m y 10 m de alto. Para usar en el terreno o en un espacio abierto grande.</span><span class="go">Abrir en AR</span></div>
+    </a>
+  </div>
+
+  <h2>Cómo usarlo</h2>
+  <ol>
+    <li>Mové el teléfono despacio hasta que detecte la superficie.</li>
+    <li>Arrastrá con un dedo para moverlo y girá con dos dedos. En las maquetas podés pellizcar para agrandar o achicar.</li>
+    <li>En el terreno, con la versión de tamaño real: parate en la esquina de la calle y la Av. Santiago, poné el modelo en el piso y giralo hasta que el frente quede sobre la calle.</li>
+    <li>En Android usá el botón <b>Ver en mi espacio</b> del visor de arriba.</li>
+  </ol>
+  <p class="sub">¿Querés recorrerlo por dentro? <a class="link" href="../apartamentos/">Abrí el modelo 3D navegable</a>.</p>
+  <p class="note">Maqueta ilustrativa de anteproyecto (30/11/2026). Medidas y materiales sujetos al diseño final, a los cálculos de ingeniería y a la aprobación de OPAMSS. Propietario: Luis Bonilla.</p>
+</main>
+<script>
+  const mv = document.getElementById('mv');
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); b.classList.add('on');
+    mv.src = b.dataset.src; mv.iosSrc = b.dataset.src.includes('abierto') ? 'edificio_abierto.usdz' : 'edificio_maqueta.usdz';
+  });
+</script>
+</body>
+</html>
