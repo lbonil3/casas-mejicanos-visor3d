@@ -38,7 +38,7 @@
 <header>
   <div class="eyebrow">Anteproyecto · Mejicanos, San Salvador</div>
   <h1>Edificio de 4 apartamentos en realidad aumentada</h1>
-  <p>Planta baja de parqueo, dos niveles con 2 apartamentos de 2 dormitorios y 2 baños cada uno, escalera común abierta en el jardín y techo de lámina. Ponelo sobre una mesa como maqueta o a tamaño real en el terreno.</p>
+  <p>Planta baja de parqueo, dos niveles con 2 apartamentos de 2 dormitorios y 2 baños cada uno, escalera común abierta en el jardín y azotea transitable con dos pérgolas. Ponelo sobre una mesa como maqueta o a tamaño real en el terreno.</p>
 </header>
 <main>
   <model-viewer id="mv" src="edificio.glb" ios-src="edificio_maqueta.usdz" alt="Modelo 3D del edificio de apartamentos"
@@ -49,7 +49,7 @@
   </model-viewer>
   <div class="row">
     <button class="chip on" data-src="edificio.glb">Completo</button>
-    <button class="chip" data-src="edificio_abierto.glb">Abierto (sin techo ni nivel 2)</button>
+    <button class="chip" data-src="edificio_abierto.glb">Abierto (sin azotea ni nivel 2)</button>
     <button class="chip" data-src="edificio_construccion.glb">Construcción en tiempo real</button>
   </div>
 
@@ -58,15 +58,15 @@
   <div class="cards">
     <a class="card" rel="ar" href="edificio_maqueta.usdz#allowsContentScaling=1">
       <img src="thumb_maqueta.jpg" alt="Maqueta completa">
-      <div class="t"><b>Maqueta 1:50 sobre la mesa</b><span>Unos 55 cm de largo. Rodeala para ver fachadas y techo.</span><span class="go">Abrir en AR</span></div>
+      <div class="t"><b>Maqueta 1:50 sobre la mesa</b><span>Unos 55 cm de largo. Rodeala para ver fachadas, azotea y pérgolas.</span><span class="go">Abrir en AR</span></div>
     </a>
     <a class="card" rel="ar" href="edificio_abierto.usdz#allowsContentScaling=1">
       <img src="thumb_abierta.jpg" alt="Maqueta abierta">
-      <div class="t"><b>Maqueta abierta 1:50</b><span>Sin techo ni nivel 2: se ven los apartamentos amueblados del nivel 1, la escalera y el parqueo.</span><span class="go">Abrir en AR</span></div>
+      <div class="t"><b>Maqueta abierta 1:50</b><span>Sin azotea ni nivel 2: se ven los apartamentos amueblados del nivel 1, la escalera y el parqueo.</span><span class="go">Abrir en AR</span></div>
     </a>
     <a class="card" rel="ar" href="edificio_construccion.usdz#allowsContentScaling=1">
       <img src="thumb_construccion.jpg" alt="Secuencia de construcción">
-      <div class="t"><b>Construcción en tiempo real 1:50</b><span>La obra completa en unos 96 segundos, pieza por pieza: excavación, zapatas, columnas, paredes, losas, techo y acabados, con camión de concreto, andamios y obreros. Se repite sola.</span><span class="go">Abrir en AR</span></div>
+      <div class="t"><b>Construcción en tiempo real 1:50</b><span>La obra completa en unos 97 segundos, pieza por pieza: excavación, zapatas, columnas, paredes, losas, azotea con pérgolas y acabados, con camión de concreto, andamios y obreros. Se repite sola.</span><span class="go">Abrir en AR</span></div>
     </a>
     <a class="card" rel="ar" href="edificio_real.usdz#allowsContentScaling=0">
       <img src="thumb_real.jpg" alt="Tamaño real">
@@ -74,17 +74,17 @@
     </a>
   </div>
 
-  <h2>Así se construye (secuencia de 96 s)</h2>
+  <h2>Así se construye (secuencia de 97 s)</h2>
   <p class="sub">Cada pieza aparece en el orden real de obra. Ritmo ilustrativo: un segundo representa unos 3 días de trabajo (alrededor de 9 meses de obra).</p>
   <ol>
     <li><b>0–7 s · Obra preliminar y excavación.</b> Cerco de lámina, sanitario portátil, trazo con cal, pozos de zapatas, zanjas de vigas de amarre y fosa de la cisterna, con la tierra amontonada en el patio.</li>
     <li><b>5–19 s · Cimentación.</b> Llega el camión de concreto: zapatas, armaduras de columnas, pedestales y cisterna; relleno compactado, vigas de amarre y firme de planta baja colado por franjas.</li>
-    <li><b>19–38 s · Planta baja.</b> Columnas, paredes de bloque que van subiendo con sus andamios, puntales, vigas, viguetas y colado de la losa N+3.00; primer tramo de la escalera, peldaño por peldaño.</li>
-    <li><b>35–54 s · Nivel 1.</b> Armaduras, columnas, paredes y losa N+6.00 (otro viaje del camión) y segundo tramo de escalera; se retiran los puntales de abajo.</li>
-    <li><b>51–62 s · Nivel 2.</b> Columnas, paredes y pretiles; los andamios llegan arriba.</li>
-    <li><b>62–72 s · Techo.</b> Vigas de techo, polines, canal y gárgolas, láminas colocadas una a una, botaguas del pretil y cubierta de la escalera.</li>
-    <li><b>71–79 s · Cerramientos.</b> Ventanas, puertas, cortinas y barandas, mientras se desmontan los andamios de arriba hacia abajo.</li>
-    <li><b>77–90 s · Acabados y entrega.</b> Pisos, muebles, adoquín, grama y árboles; se retira el cerco, los obreros salen a la acera, entran los carros y bajan las cortinas. El edificio terminado queda unos segundos y la obra vuelve a empezar.</li>
+    <li><b>19–37 s · Planta baja.</b> Columnas de 0.40 × 0.40, paredes de bloque que van subiendo con sus andamios, puntales, vigas, viguetas y colado de la losa N+3.00; primer tramo de la escalera, peldaño por peldaño.</li>
+    <li><b>35–53 s · Nivel 1.</b> Armaduras, columnas, paredes y losa N+6.00 (otro viaje del camión) y segundo tramo de escalera; se retiran los puntales de abajo.</li>
+    <li><b>51–67 s · Nivel 2 y losa de azotea.</b> Columnas, paredes y pretiles; puntales, viguetas y colado de la losa de azotea N+9.00, con los andamios ya arriba.</li>
+    <li><b>67–72 s · Azotea.</b> Pretil con botaguas, tercer tramo de escalera hasta la azotea, tragantes y ventilaciones, y las dos pérgolas de madera sobre la azotea.</li>
+    <li><b>72–79 s · Cerramientos.</b> Ventanas, puertas, cortinas y barandas, mientras se desmontan los andamios de arriba hacia abajo.</li>
+    <li><b>77–90 s · Acabados y entrega.</b> Pisos (también el de la azotea), muebles, adoquín, grama y árboles; se retira el cerco, los obreros salen a la acera, entran los carros y bajan las cortinas. El edificio terminado queda unos segundos y la obra vuelve a empezar.</li>
   </ol>
   <p class="sub">Es una animación ilustrativa del orden de obra, no un cronograma ni un procedimiento constructivo aprobado.</p>
 
@@ -96,7 +96,7 @@
     <li>En Android usá el botón <b>Ver en mi espacio</b> del visor de arriba.</li>
   </ol>
   <p class="sub">¿Querés recorrerlo por dentro? <a class="link" href="../apartamentos/">Abrí el modelo 3D navegable</a>.</p>
-  <p class="note">Maqueta ilustrativa de anteproyecto (Rev. B, 01/12/2026), generada del mismo modelo que los planos. Medidas y materiales sujetos al diseño final, a los cálculos de ingeniería y a la aprobación de OPAMSS. Propietario: Luis Bonilla.</p>
+  <p class="note">Maqueta ilustrativa de anteproyecto (Rev. D — azotea y columnas 0.40, 01/12/2026), generada del mismo modelo que los planos. Medidas y materiales sujetos al diseño final, a los cálculos de ingeniería y a la aprobación de OPAMSS. Propietario: Luis Bonilla.</p>
 </main>
 <script>
   const mv = document.getElementById('mv');
