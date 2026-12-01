@@ -13,10 +13,12 @@ from __future__ import annotations
 import json
 import math
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 import ezdxf
+from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.validation import make_valid
@@ -519,6 +521,340 @@ def dump_poly(poly: Polygon):
     return rc
 
 
+def iter_polygons(geom):
+    if geom is None or geom.is_empty:
+        return
+    if geom.geom_type == "Polygon":
+        yield geom
+    elif geom.geom_type in ("MultiPolygon", "GeometryCollection"):
+        for part in geom.geoms:
+            yield from iter_polygons(part)
+
+
+def entries_union(entries):
+    polys = [Polygon(e["ring"]) for e in entries if len(e.get("ring", [])) >= 3]
+    return unary_union(polys) if polys else Polygon()
+
+
+def push_parts(entries, geom, kind, source, min_area=0.02):
+    added = 0.0
+    for part in iter_polygons(make_valid(geom)):
+        if part.area < min_area or thickness(part) > 0.45:
+            continue
+        rc = ring_coords(part, tol=0.012)
+        if not rc:
+            continue
+        entries.append({"kind": kind, "ring": rc["outer"], "source": source})
+        added += Polygon(rc["outer"]).length / 2.0
+    return added
+
+
+def oriented_rect(cx, cy, length, thick, angle):
+    rect = box(-length / 2.0, -thick / 2.0, length / 2.0, thick / 2.0)
+    rect = affinity.rotate(rect, angle, origin=(0, 0), use_radians=True)
+    return affinity.translate(rect, cx, cy)
+
+
+def bridge_opening(entries, cx, cy, length, angle, kind_hint):
+    """Rellena el hueco del vano. El dintel y el antepecho los recorta el glTF."""
+    if length < 0.35:
+        return 0.0
+    walls = entries_union(entries)
+    if Point(cx, cy).distance(walls) <= 0.1:
+        return 0.0
+    best = None
+    best_score = -1e9
+    for ang in (angle, angle + math.pi / 2.0):
+        piece = oriented_rect(cx, cy, length + 0.22, 0.15, ang)
+        overlap = piece.intersection(walls.buffer(0.06)).area if not walls.is_empty else 0.0
+        # Preferir la orientación que se entrega a las jambas y deja el centro en el hueco.
+        score = overlap * 4.0 + piece.difference(walls.buffer(0.02)).area
+        if score > best_score:
+            best_score = score
+            best = piece
+    filler = best.difference(walls.buffer(0.012))
+    kind = kind_hint or "interior"
+    return push_parts(entries, filler, kind, "vano")
+
+
+def exterior_gaps(slab, walls):
+    edge = slab.exterior
+    if edge.length < 1:
+        return []
+    n = max(8, int(edge.length / 0.25))
+    samples = []
+    for i in range(n):
+        p = edge.interpolate(edge.length * i / n)
+        samples.append(p)
+    gaps = []
+    run = []
+    for p in samples + [None]:
+        far = p is not None and p.distance(walls) > 0.32
+        if far:
+            run.append(p)
+        elif run:
+            if len(run) >= 4:
+                gaps.append(LineString([(pt.x, pt.y) for pt in run]))
+            run = []
+    return gaps
+
+
+def portal_parts(line: LineString):
+    """Separa el portón de cochera (frente sur, y < 1.70) del resto del borde."""
+    above = []
+    run = []
+    for x, y in line.coords:
+        if y >= 1.70:
+            run.append((x, y))
+        elif len(run) >= 2:
+            above.append(LineString(run))
+            run = []
+        else:
+            run = []
+    if len(run) >= 2:
+        above.append(LineString(run))
+    return [part for part in above if part.length >= 0.7]
+
+
+def fill_boundary(entries, slab, kind_default, source, keep_portal=False):
+    walls = entries_union(entries)
+    added = 0.0
+    for line in exterior_gaps(slab, walls):
+        pieces = portal_parts(line) if keep_portal else [line]
+        for piece in pieces:
+            if piece.length < 0.7:
+                continue
+            band = piece.buffer(0.075, cap_style=2, join_style=2)
+            band = band.intersection(slab.buffer(0.08))
+            band = band.difference(walls.buffer(0.015))
+            added += push_parts(entries, band, kind_default, source)
+            walls = entries_union(entries)
+    return added
+
+
+def ensure_party_walls(houses):
+    """Dos muros de 15 cm, uno a cada lado de la junta de 10 cm."""
+    added = {h: {"PB": 0.0, "PA": 0.0} for h in ("C1", "C2", "C3")}
+    pairs = ((9.0, "C1", "C2"), (17.75, "C2", "C3"))
+    for jx, left, right in pairs:
+        for floor in ("PB", "PA"):
+            def slab_of(name):
+                data = houses[name]["slabs"].get(floor) or houses[name]["slabs"].get("PA")
+                if not data:
+                    return None
+                return Polygon(data["outer"], data.get("holes") or [])
+
+            sa, sb = slab_of(left), slab_of(right)
+            if sa is None or sb is None:
+                continue
+            line = LineString([(jx, -2), (jx, 20)])
+            ia = line.intersection(sa.buffer(0.35))
+            ib = line.intersection(sb.buffer(0.35))
+            if ia.is_empty or ib.is_empty:
+                continue
+            y0 = max(ia.bounds[1], ib.bounds[1])
+            y1 = min(ia.bounds[3], ib.bounds[3])
+            if y1 - y0 < 1.5:
+                continue
+            for name, side in ((left, -1), (right, 1)):
+                cx = jx + side * 0.125  # 5 cm de junta + 7.5 cm al eje del muro de 15
+                entries = houses[name]["walls"][floor]
+                walls = entries_union(entries)
+                missing = []
+                run = None
+                y = y0
+                while y <= y1 + 1e-6:
+                    covered = Point(cx, y).distance(walls) <= 0.09
+                    if not covered and run is None:
+                        run = y
+                    if covered and run is not None:
+                        missing.append((run, y))
+                        run = None
+                    y += 0.2
+                if run is not None:
+                    missing.append((run, y1))
+                for a, b in missing:
+                    if b - a < 0.55:
+                        continue
+                    piece = box(cx - 0.075, a, cx + 0.075, b)
+                    piece = piece.difference(walls.buffer(0.01))
+                    got = push_parts(entries, piece, "bloque", "junta")
+                    added[name][floor] += got
+                    walls = entries_union(entries)
+    return added
+
+
+def ensure_stair_walls(houses):
+    added = {h: {"PB": 0.0, "PA": 0.0} for h in ("C1", "C2", "C3")}
+    for name, house in houses.items():
+        stair = house.get("stair")
+        if not stair:
+            continue
+        well = box(stair["x0"], stair["y0"], stair["x1"], stair["y1"])
+        coords = list(well.exterior.coords)
+        for floor in ("PB", "PA"):
+            entries = house["walls"][floor]
+            openings = []
+            for w in house["windows"]:
+                if w["floor"] == floor:
+                    openings.append(Point(w["x"], w["y"]))
+            for d in house["doors"]:
+                if d["floor"] == floor:
+                    openings.append(Point((d["x1"] + d["x2"]) / 2, (d["y1"] + d["y2"]) / 2))
+            for a, b in zip(coords, coords[1:]):
+                seg = LineString([a, b])
+                if seg.length < 0.45:
+                    continue
+                mid = seg.interpolate(0.5, normalized=True)
+                if any(mid.distance(p) < 0.7 for p in openings):
+                    continue
+                walls = entries_union(entries)
+                if mid.distance(walls) <= 0.22:
+                    continue
+                band = seg.buffer(0.12, cap_style=2)
+                band = band.difference(well.buffer(-0.02))
+                band = band.difference(walls.buffer(0.012))
+                added[name][floor] += push_parts(entries, band, "interior", "escalera")
+    return added
+
+
+def ensure_parapets(houses):
+    """Pretil de 1.00 m en todo el borde de azotea que el DXF no cerró."""
+    added = {h: 0.0 for h in ("C1", "C2", "C3")}
+    for name, house in houses.items():
+        data = house["slabs"].get("AZ")
+        if not data:
+            continue
+        slab = Polygon(data["outer"], data.get("holes") or [])
+        existing = [Polygon(r) for r in house["parapet"] if len(r) >= 3]
+        walls = unary_union(existing) if existing else Polygon()
+        for line in exterior_gaps(slab, walls):
+            if line.length < 0.8:
+                continue
+            band = line.buffer(0.06, cap_style=2, join_style=2)
+            band = band.intersection(slab.buffer(0.02)).difference(slab.buffer(-0.14))
+            band = band.difference(walls.buffer(0.02))
+            for part in iter_polygons(make_valid(band)):
+                if part.area < 0.03:
+                    continue
+                rc = ring_coords(part, tol=0.015)
+                if not rc:
+                    continue
+                house["parapet"].append(rc["outer"])
+                added[name] += Polygon(rc["outer"]).length / 2.0
+                walls = unary_union([walls, part])
+    return added
+
+
+def uncovered_edges(slab, walls, min_len=1.15, keep_portal=False):
+    """Longitud de borde exterior todavía sin muro. En PB no cuenta el portón sur."""
+    total = 0.0
+    for line in exterior_gaps(slab, walls):
+        pieces = portal_parts(line) if keep_portal else [line]
+        for piece in pieces:
+            if piece.length >= min_len:
+                total += piece.length
+    return total
+
+
+def complete_walls(houses, dxf_len):
+    """Repone muros que el DXF deja como hueco entre polilíneas y audita longitudes."""
+    synth = {fl: {h: 0.0 for h in ("C1", "C2", "C3")} for fl in ("PB", "PA", "AZ")}
+    party = ensure_party_walls(houses)
+    stairs = ensure_stair_walls(houses)
+    for floor in ("PB", "PA"):
+        for name, house in houses.items():
+            data = house["slabs"].get(floor)
+            if not data:
+                continue
+            slab = Polygon(data["outer"], data.get("holes") or [])
+            entries = house["walls"][floor]
+            boundary = slab.boundary
+            for win in house["windows"]:
+                if win["floor"] != floor:
+                    continue
+                if floor == "PB" and win["y"] < 1.55:
+                    continue
+                hint = "exterior" if Point(win["x"], win["y"]).distance(boundary) < 0.55 else "interior"
+                got = bridge_opening(entries, win["x"], win["y"], win["width"], win["angle"], hint)
+                synth[floor][name] += got
+            for door in house["doors"]:
+                if door["floor"] != floor:
+                    continue
+                dx, dy = door["x2"] - door["x1"], door["y2"] - door["y1"]
+                length = math.hypot(dx, dy)
+                ang = math.atan2(dy, dx) if length else 0.0
+                mx, my = (door["x1"] + door["x2"]) / 2.0, (door["y1"] + door["y2"]) / 2.0
+                if floor == "PB" and my < 1.55:
+                    continue
+                hint = "exterior" if Point(mx, my).distance(boundary) < 0.55 else "interior"
+                synth[floor][name] += bridge_opening(entries, mx, my, length, ang, hint)
+            synth[floor][name] += fill_boundary(
+                entries, slab, "exterior", "fachada", keep_portal=(floor == "PB")
+            )
+            synth[floor][name] += party[name][floor] + stairs[name][floor]
+    parapet_added = ensure_parapets(houses)
+    for name, length in parapet_added.items():
+        synth["AZ"][name] += length
+
+    rows = []
+    failures = []
+    for floor in ("PB", "PA"):
+        for name, house in houses.items():
+            from_dxf = 0.0
+            for wall in house["walls"][floor]:
+                if wall.get("source") == "dxf":
+                    from_dxf += Polygon(wall["ring"]).length / 2.0
+            ref = dxf_len[floor][name]
+            rows.append(
+                {
+                    "house": name,
+                    "floor": floor,
+                    "dxf": round(ref, 2),
+                    "fromDxf": round(from_dxf, 2),
+                    "synthesized": round(synth[floor][name], 2),
+                }
+            )
+            if ref > 1 and from_dxf < ref * 0.97:
+                failures.append(
+                    f"{name} {floor}: se perdió muro del DXF ({from_dxf:.1f} m de {ref:.1f} m)"
+                )
+            data = house["slabs"].get(floor)
+            if data:
+                slab = Polygon(data["outer"], data.get("holes") or [])
+                gap = uncovered_edges(
+                    slab, entries_union(house["walls"][floor]), keep_portal=(floor == "PB")
+                )
+                if gap > 1.2:
+                    failures.append(f"{name} {floor}: fachada sin muro, {gap:.1f} m de borde")
+    for name, house in houses.items():
+        ref = dxf_len["AZ"][name]
+        got = sum(Polygon(r).length / 2.0 for r in house["parapet"] if len(r) >= 3)
+        # El pretil repuesto alarga el total; lo conservado no puede ser menor que el DXF.
+        from_dxf = min(got, ref)
+        rows.append(
+            {
+                "house": name,
+                "floor": "AZ",
+                "dxf": round(ref, 2),
+                "fromDxf": round(from_dxf, 2),
+                "synthesized": round(max(0.0, got - ref), 2),
+            }
+        )
+        if ref > 1 and from_dxf < ref * 0.97:
+            failures.append(f"{name} AZ: se perdió pretil del DXF ({from_dxf:.1f} m de {ref:.1f} m)")
+        data = house["slabs"].get("AZ")
+        if data:
+            slab = Polygon(data["outer"], data.get("holes") or [])
+            walls = unary_union([Polygon(r) for r in house["parapet"] if len(r) >= 3])
+            gap = uncovered_edges(slab, walls, min_len=1.4)
+            if gap > 1.5:
+                failures.append(f"{name} AZ: pretil incompleto, {gap:.1f} m de borde")
+        if not house.get("celosia"):
+            failures.append(f"{name} AZ: sin celosía al norte")
+    return {"ok": not failures, "failures": failures, "rows": rows}
+
+
 def main():
     doc = ezdxf.readfile(DXF)
     msp = doc.modelspace()
@@ -573,6 +909,8 @@ def main():
             "caseta": None,
         }
 
+    dxf_len = {fl: {h: 0.0 for h in ("C1", "C2", "C3")} for fl in ("PB", "PA", "AZ")}
+
     for floor in ("PB", "PA"):
         for poly in wall_sets[floor]:
             h = house_of(poly.centroid.x)
@@ -580,7 +918,8 @@ def main():
             rc = ring_coords(poly, tol=0.01)
             if not rc:
                 continue
-            houses[h]["walls"][floor].append({"kind": kind, "ring": rc["outer"]})
+            houses[h]["walls"][floor].append({"kind": kind, "ring": rc["outer"], "source": "dxf"})
+            dxf_len[floor][h] += poly.length / 2.0
     for poly in wall_sets["AZ"]:
         h = house_of(poly.centroid.x)
         rc = ring_coords(poly, tol=0.01)
@@ -590,6 +929,7 @@ def main():
         if thickness(poly) > 0.22:
             continue
         houses[h]["parapet"].append(rc["outer"])
+        dxf_len["AZ"][h] += poly.length / 2.0
 
     for floor in ("PB", "PA"):
         segs = collect_segments(msp, "A-VENTANAS", floor)
@@ -758,6 +1098,19 @@ def main():
                     houses[h]["floorTile"] = tr
             del park["polygon"]
 
+    audit = complete_walls(houses, dxf_len)
+    if not audit["ok"]:
+        print("AUDITORÍA DE MUROS: falló", file=sys.stderr)
+        for msg in audit["failures"]:
+            print(" -", msg, file=sys.stderr)
+        sys.exit(1)
+    print("Auditoría de muros: OK")
+    for row in audit["rows"]:
+        print(
+            f"  {row['house']} {row['floor']:2} DXF {row['dxf']:6.1f} m  "
+            f"conservado {row['fromDxf']:6.1f}  repuesto {row['synthesized']:6.1f}"
+        )
+
     model = {
         "project": "Casas mínimas rev. 4j",
         "place": "Pje. Quinta Amalia y Av. Santiago, Mejicanos, San Salvador",
@@ -789,6 +1142,7 @@ def main():
         },
         "houses": houses,
         "rooms": rooms,
+        "wallAudit": audit,
         "approximations": [
             "Espesor de losa 15 cm (no está acotado en el DXF; los cielos falsos C-1 a N+2.75 y C-2/C-3 a N+5.55 no se modelan).",
             "Altura de puertas 2.10 m y alturas de ventana, salvo la ventana sur del estudio de C1/C2 (1.20×1.50).",

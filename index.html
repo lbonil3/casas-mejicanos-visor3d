@@ -60,6 +60,7 @@
           <input type="checkbox" id="show-labels" checked />
           Nombres y áreas
         </label>
+        <p class="hint">Caseta, tanque y tragaluz solo en la vista Azotea, o al pasar el cursor. Si dos rótulos se pisan, queda el ambiente.</p>
       </section>
 
       <section>
@@ -115,6 +116,44 @@
         <p class="joints">Juntas sísmicas en x = 9.00 m y x = 17.75 m (10 cm).</p>
       </footer>
     </aside>
+    <div id="nav" aria-label="Navegación">
+      <div class="nav-views">
+        <button type="button" data-cam="frente">Frente</button>
+        <button type="button" data-cam="atras">Atrás</button>
+        <button type="button" data-cam="izquierda">Izquierda</button>
+        <button type="button" data-cam="derecha">Derecha</button>
+        <button type="button" data-cam="arriba">Arriba</button>
+        <button type="button" data-cam="iso">Isométrica</button>
+      </div>
+      <div class="nav-move">
+        <button type="button" data-nav="rot-l" title="Girar a la izquierda">↺</button>
+        <button type="button" data-nav="pan-n" title="Desplazar al norte">↑</button>
+        <button type="button" data-nav="rot-r" title="Girar a la derecha">↻</button>
+        <button type="button" data-nav="pan-w" title="Desplazar al oeste">←</button>
+        <button type="button" data-nav="zoom-out" title="Alejar">−</button>
+        <button type="button" data-nav="zoom-in" title="Acercar">+</button>
+        <button type="button" data-nav="pan-e" title="Desplazar al este">→</button>
+        <button type="button" data-nav="walk" id="walk-btn">Recorrer</button>
+        <button type="button" data-nav="pan-s" title="Desplazar al sur">↓</button>
+        <button type="button" data-nav="reset">Inicio</button>
+        <button type="button" data-nav="help">Ayuda</button>
+      </div>
+    </div>
+    <div id="joy" hidden>
+      <div id="joy-knob"></div>
+    </div>
+    <p id="walk-floor" hidden>Planta baja · ojos a 1.60 m</p>
+    <dialog id="ayuda">
+      <h2>Cómo moverse</h2>
+      <ul>
+        <li>Arrastre para orbitar y use la rueda para acercarse.</li>
+        <li>Los botones acercan, alejan, giran y desplazan el modelo.</li>
+        <li>Frente, atrás, izquierda, derecha, arriba e isométrica cambian la cámara.</li>
+        <li>Recorrer: camine con WASD o las flechas, a la altura de los ojos (1.60 m). Clic para mirar con el ratón. Escape sale.</li>
+        <li>En el teléfono, el joystick mueve y arrastrar la vista gira la mirada. El piso sigue la losa y la escalera.</li>
+      </ul>
+      <button type="button" id="ayuda-cerrar">Entendido</button>
+    </dialog>
     <div id="loading">Cargando el modelo…</div>
     <script type="module" src="./src/main.js"></script>
   </body>

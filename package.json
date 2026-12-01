@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "python3 scripts/extract_dxf.py && node scripts/build-gltf.mjs && vite build",
     "preview": "vite preview",
     "extract": "python3 scripts/extract_dxf.py",
     "textures": "node scripts/fetch-textures.mjs",

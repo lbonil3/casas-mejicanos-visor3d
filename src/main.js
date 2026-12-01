@@ -74,6 +74,8 @@ const state = {
   floors: { PB: true, PA: true, AZ: true },
   hideSlabs: false,
   labels: true,
+  view: 'conjunto',
+  hovered: null,
   root: null,
   meta: null,
   labelObjs: [],
@@ -89,6 +91,8 @@ const VIEWS = {
 
 function applyView(name) {
   const v = VIEWS[name];
+  state.view = name;
+  state.hovered = null;
   camera.position.set(...v.pos);
   controls.target.set(...v.target);
   if (v.floors) {
@@ -165,35 +169,157 @@ function applyVisibility() {
     const parentVisible = obj.parent ? obj.parent.visible : true;
     obj.visible = parentVisible && !state.hideSlabs;
   });
-  const top = state.floors.AZ ? 'AZ' : state.floors.PA ? 'PA' : state.floors.PB ? 'PB' : null;
-  for (const label of state.labelObjs) {
-    label.visible =
-      state.labels &&
-      top &&
-      label.userData.floor === top &&
-      state.houses[label.userData.house] &&
-      state.floors[label.userData.floor];
-  }
 }
 
-function floorHeight(floor) {
-  if (floor === 'PA') return 3.05;
-  if (floor === 'AZ') return 6.08;
-  return 0.08;
+const ROOF_NAME = /tragaluz|tanque|caseta/i;
+const textMeasure = document.createElement('canvas').getContext('2d');
+textMeasure.font = '650 12px "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif';
+
+function labelAnchor(room) {
+  const name = room.name.toLowerCase();
+  let y = 1.45;
+  if (room.floor === 'PA') y = 4.35;
+  if (room.floor === 'AZ') {
+    if (name.includes('caseta')) y = 8.85;
+    else if (name.includes('tanque')) y = 8.6;
+    else if (name.includes('tragaluz')) y = 7.45;
+    else y = 6.45;
+  }
+  return new THREE.Vector3(room.x, y, -room.y);
 }
 
 function addRoomLabels(meta) {
   for (const room of meta.rooms) {
     const el = document.createElement('div');
     el.className = 'tag';
-    const note = room.note ? ` title="${room.note}"` : '';
-    el.innerHTML = `<b${note}>${room.name}</b><span>${room.area.toFixed(2)} m²</span>`;
+    if (room.note) el.title = room.note;
+    el.innerHTML = `<b></b><span></span>`;
+    el.querySelector('b').textContent = room.name;
+    el.querySelector('span').textContent = `${room.area.toFixed(2)} m²`;
     const obj = new CSS2DObject(el);
-    obj.position.set(room.x, floorHeight(room.floor), -room.y);
-    obj.userData.house = room.house;
-    obj.userData.floor = room.floor;
+    obj.position.copy(labelAnchor(room));
+    const kind = ROOF_NAME.test(room.name) ? 'roof' : 'room';
+    obj.userData = {
+      house: room.house,
+      floor: room.floor,
+      kind,
+      name: room.name,
+      area: room.area,
+      hoverRadius: kind === 'roof' && room.name.toLowerCase().includes('caseta') ? 1.6 : 0.85,
+    };
+    obj.visible = false;
     scene.add(obj);
     state.labelObjs.push(obj);
+  }
+}
+
+const labelRay = new THREE.Raycaster();
+const labelVec = new THREE.Vector3();
+const camForward = new THREE.Vector3();
+
+function pointClipped(p) {
+  return cutNS.distanceToPoint(p) < -0.02 || cutH.distanceToPoint(p) < -0.02;
+}
+
+function meshShown(obj) {
+  for (let node = obj; node; node = node.parent) {
+    if (!node.visible) return false;
+  }
+  return true;
+}
+
+function labelPriority(label, hovered, distance) {
+  if (hovered) return 1e9;
+  const room = label.userData.kind === 'room' ? 1e6 : 0;
+  const focus = { pb: 'PB', pa: 'PA', azotea: 'AZ' }[state.view];
+  const floorBoost = focus && label.userData.floor === focus ? 5e4 : 0;
+  return room + floorBoost + (label.userData.area || 0) * 25 - distance;
+}
+
+function labelSize(name) {
+  const width = Math.ceil(textMeasure.measureText(name).width) + 10;
+  return { w: Math.max(68, width), h: 36 };
+}
+
+function layoutLabels() {
+  const labels = state.labelObjs;
+  if (!labels.length) return;
+  camera.updateMatrixWorld();
+  camera.getWorldDirection(camForward);
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const pickables = [];
+  if (state.root) {
+    state.root.traverse((obj) => {
+      if (obj.isMesh && meshShown(obj)) pickables.push(obj);
+    });
+  }
+  const roofView = state.view === 'azotea';
+  const candidates = [];
+
+  for (const label of labels) {
+    label.visible = false;
+    label.element.classList.remove('tag-hover');
+    const data = label.userData;
+    const hovered = label === state.hovered;
+    if (!state.labels && !hovered) continue;
+    if (!state.houses[data.house] || !state.floors[data.floor]) continue;
+    if (data.kind === 'roof' && !roofView && !hovered) continue;
+    if (pointClipped(label.position)) continue;
+
+    const toPoint = labelVec.copy(label.position).sub(camera.position);
+    const distance = toPoint.length();
+    if (distance < 0.25) continue;
+    toPoint.multiplyScalar(1 / distance);
+    if (toPoint.dot(camForward) < 0.02) continue;
+
+    if (!hovered && pickables.length) {
+      labelRay.set(camera.position, toPoint);
+      labelRay.near = 0;
+      labelRay.far = Math.max(0, distance - 0.4);
+      const hits = labelRay.intersectObjects(pickables, false);
+      const blocked = hits.some((hit) => hit.distance < distance - 0.4 && !pointClipped(hit.point));
+      if (blocked) continue;
+    }
+
+    const ndc = labelVec.copy(label.position).project(camera);
+    if (ndc.z < -1 || ndc.z > 1) continue;
+    const sx = (ndc.x * 0.5 + 0.5) * width;
+    const sy = (-ndc.y * 0.5 + 0.5) * height;
+    candidates.push({
+      label,
+      sx,
+      sy,
+      size: labelSize(data.name),
+      priority: labelPriority(label, hovered, distance),
+      hovered,
+    });
+  }
+
+  candidates.sort((a, b) => b.priority - a.priority);
+  const panel = document.getElementById('panel').getBoundingClientRect();
+  const compass = document.getElementById('compass').getBoundingClientRect();
+  const navBox = document.getElementById('nav').getBoundingClientRect();
+  const taken = [
+    { l: panel.left - 6, t: panel.top - 6, r: panel.right + 6, b: panel.bottom + 6 },
+    { l: compass.left - 6, t: compass.top - 6, r: compass.right + 6, b: compass.bottom + 6 },
+    { l: navBox.left - 6, t: navBox.top - 6, r: navBox.right + 6, b: navBox.bottom + 6 },
+  ];
+
+  for (const item of candidates) {
+    const rect = {
+      l: item.sx - item.size.w / 2 - 5,
+      t: item.sy - item.size.h / 2 - 4,
+      r: item.sx + item.size.w / 2 + 5,
+      b: item.sy + item.size.h / 2 + 4,
+    };
+    if (rect.r < 0 || rect.b < 0 || rect.l > width || rect.t > height) continue;
+    if (!item.hovered && taken.some((box) => rect.l < box.r && rect.r > box.l && rect.t < box.b && rect.b > box.t)) {
+      continue;
+    }
+    taken.push(rect);
+    item.label.visible = true;
+    item.label.element.classList.toggle('tag-hover', item.hovered);
   }
 }
 
@@ -268,11 +394,41 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let down = null;
 
+renderer.domElement.addEventListener('pointermove', (ev) => {
+  if (!state.root || !state.labelObjs.length) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+  labelRay.setFromCamera(pointer, camera);
+  const pickables = [];
+  state.root.traverse((obj) => {
+    if (obj.isMesh && meshShown(obj)) pickables.push(obj);
+  });
+  const hits = labelRay.intersectObjects(pickables, false);
+  const hit = hits.find((item) => !pointClipped(item.point));
+  let next = null;
+  if (hit) {
+    let best = Infinity;
+    for (const label of state.labelObjs) {
+      if (label.userData.kind !== 'roof') continue;
+      if (!state.houses[label.userData.house] || !state.floors[label.userData.floor]) continue;
+      const dx = label.position.x - hit.point.x;
+      const dz = label.position.z - hit.point.z;
+      const horiz = Math.hypot(dx, dz);
+      if (horiz < label.userData.hoverRadius && horiz < best) {
+        best = horiz;
+        next = label;
+      }
+    }
+  }
+  state.hovered = next;
+  renderer.domElement.style.cursor = next ? 'pointer' : '';
+});
 renderer.domElement.addEventListener('pointerdown', (ev) => {
   down = { x: ev.clientX, y: ev.clientY };
 });
 renderer.domElement.addEventListener('pointerup', (ev) => {
-  if (!measure.on || !down || !state.root) return;
+  if (walk.on || !measure.on || !down || !state.root) return;
   if (Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 5) return;
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
@@ -318,6 +474,299 @@ document.getElementById('sun-hour-input').addEventListener('input', () => update
 document.getElementById('sun-month').addEventListener('change', () => updateSun());
 for (const btn of document.querySelectorAll('#views button')) {
   btn.addEventListener('click', () => applyView(btn.dataset.view));
+}
+
+const CAMERAS = {
+  frente: { pos: [13, 5.5, 24], target: [13, 2, -6] },
+  atras: { pos: [13, 6.5, -20], target: [13, 2.2, -6] },
+  izquierda: { pos: [-10, 6, -6], target: [13, 2, -6] },
+  derecha: { pos: [38, 6, -6], target: [13, 2, -6] },
+  arriba: { pos: [13, 28, -5.4], target: [13, 0, -6] },
+  iso: { pos: [36, 16, 20], target: [13, 2.2, -6] },
+};
+
+const walk = {
+  on: false,
+  keys: {},
+  yaw: 0,
+  pitch: 0,
+  joyX: 0,
+  joyY: 0,
+};
+const clock = new THREE.Clock();
+const moveRay = new THREE.Raycaster();
+const navRight = new THREE.Vector3();
+const navForward = new THREE.Vector3();
+
+function exitWalk() {
+  if (!walk.on) return;
+  walk.on = false;
+  walk.joyX = 0;
+  walk.joyY = 0;
+  controls.enabled = true;
+  document.body.classList.remove('walking');
+  document.getElementById('joy').hidden = true;
+  document.getElementById('walk-floor').hidden = true;
+  document.getElementById('walk-btn').classList.remove('active');
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+
+function surfaceUnder(x, z, currentFloor) {
+  if (!state.root) return currentFloor;
+  const origin = new THREE.Vector3(x, (currentFloor ?? 0) + 1.15, z);
+  moveRay.set(origin, new THREE.Vector3(0, -1, 0));
+  moveRay.near = 0;
+  moveRay.far = 2.4;
+  const hits = moveRay.intersectObject(state.root, true);
+  let best = null;
+  for (const hit of hits) {
+    if (!meshShown(hit.object)) continue;
+    if (!/piso|cochera|membrana|escalera/.test(hit.object.name)) continue;
+    const level = hit.point.y;
+    if (currentFloor == null) {
+      if (best == null || level < best) best = level;
+      continue;
+    }
+    if (level > currentFloor + 0.48 || level < currentFloor - 1.05) continue;
+    if (best == null || level > best) best = level;
+  }
+  return best == null ? (currentFloor ?? 0) : best;
+}
+
+function floorLabel(level) {
+  if (level > 4.6) return 'Azotea';
+  if (level > 1.35) return 'Planta alta';
+  return 'Planta baja';
+}
+
+function enterWalk() {
+  walk.on = true;
+  controls.enabled = false;
+  measure.on = false;
+  document.getElementById('measure-btn').classList.remove('active');
+  document.body.classList.add('walking');
+  document.getElementById('joy').hidden = false;
+  document.getElementById('walk-floor').hidden = false;
+  document.getElementById('walk-btn').classList.add('active');
+  const x = controls.target.x;
+  const z = controls.target.z;
+  const level = surfaceUnder(x, z, null);
+  camera.position.set(x, level + 1.6, z);
+  const look = controls.target.clone().sub(camera.position);
+  walk.yaw = Math.atan2(look.x, -look.z);
+  walk.pitch = 0;
+}
+
+function walkBlocked(from, to) {
+  const dir = new THREE.Vector3(to.x - from.x, 0, to.z - from.z);
+  const dist = dir.length();
+  if (dist < 1e-4 || !state.root) return false;
+  dir.multiplyScalar(1 / dist);
+  const origin = from.clone();
+  origin.y -= 0.35;
+  moveRay.set(origin, dir);
+  moveRay.near = 0;
+  moveRay.far = dist + 0.28;
+  const hits = moveRay.intersectObject(state.root, true);
+  return hits.some(
+    (hit) => meshShown(hit.object) && /muros|pretil|caseta|column/.test(hit.object.name) && hit.distance < dist + 0.22,
+  );
+}
+
+function updateWalk(dt) {
+  let mx = walk.joyX;
+  let mz = walk.joyY;
+  if (walk.keys.KeyW || walk.keys.ArrowUp) mz += 1;
+  if (walk.keys.KeyS || walk.keys.ArrowDown) mz -= 1;
+  if (walk.keys.KeyA || walk.keys.ArrowLeft) mx -= 1;
+  if (walk.keys.KeyD || walk.keys.ArrowRight) mx += 1;
+  const speed = walk.keys.ShiftLeft || walk.keys.ShiftRight ? 3.2 : 1.55;
+  navForward.set(Math.sin(walk.yaw), 0, -Math.cos(walk.yaw));
+  navRight.set(Math.cos(walk.yaw), 0, Math.sin(walk.yaw));
+  const step = new THREE.Vector3()
+    .addScaledVector(navForward, mz)
+    .addScaledVector(navRight, mx);
+  if (step.lengthSq() > 1) step.normalize();
+  step.multiplyScalar(speed * dt);
+  const next = camera.position.clone().add(step);
+  if (!walkBlocked(camera.position, next)) {
+    camera.position.x = next.x;
+    camera.position.z = next.z;
+  }
+  const level = surfaceUnder(camera.position.x, camera.position.z, camera.position.y - 1.6);
+  const eye = level + 1.6;
+  camera.position.y += (eye - camera.position.y) * Math.min(1, dt * 10);
+  const look = Math.cos(walk.pitch);
+  camera.lookAt(
+    camera.position.x + Math.sin(walk.yaw) * look,
+    camera.position.y + Math.sin(walk.pitch),
+    camera.position.z - Math.cos(walk.yaw) * look,
+  );
+  controls.target.set(
+    camera.position.x + Math.sin(walk.yaw),
+    camera.position.y,
+    camera.position.z - Math.cos(walk.yaw),
+  );
+  document.getElementById('walk-floor').textContent = `${floorLabel(level)} · ojos a 1.60 m`;
+}
+
+function panOrbit(east, north) {
+  camera.getWorldDirection(navForward);
+  navForward.y = 0;
+  if (navForward.lengthSq() < 1e-6) navForward.set(0, 0, -1);
+  navForward.normalize();
+  navRight.crossVectors(navForward, new THREE.Vector3(0, 1, 0)).normalize();
+  const move = new THREE.Vector3().addScaledVector(navRight, east).addScaledVector(navForward, north);
+  camera.position.add(move);
+  controls.target.add(move);
+}
+
+function zoomOrbit(scale) {
+  const offset = camera.position.clone().sub(controls.target);
+  const dist = THREE.MathUtils.clamp(offset.length() * scale, controls.minDistance, controls.maxDistance);
+  offset.setLength(dist);
+  camera.position.copy(controls.target).add(offset);
+}
+
+function rotateOrbit(delta) {
+  const offset = camera.position.clone().sub(controls.target);
+  const sph = new THREE.Spherical().setFromVector3(offset);
+  sph.theta += delta;
+  sph.phi = THREE.MathUtils.clamp(sph.phi, 0.12, Math.PI / 2 - 0.05);
+  offset.setFromSpherical(sph);
+  camera.position.copy(controls.target).add(offset);
+}
+
+function setCamera(name) {
+  exitWalk();
+  state.view = 'nav';
+  state.hovered = null;
+  const shot = CAMERAS[name];
+  camera.position.set(...shot.pos);
+  controls.target.set(...shot.target);
+  for (const btn of document.querySelectorAll('#views button')) btn.classList.remove('active');
+  for (const btn of document.querySelectorAll('#nav [data-cam]')) {
+    btn.classList.toggle('active', btn.dataset.cam === name);
+  }
+}
+
+document.getElementById('nav').addEventListener('click', (ev) => {
+  const btn = ev.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.cam) {
+    setCamera(btn.dataset.cam);
+    return;
+  }
+  const action = btn.dataset.nav;
+  if (action === 'help') {
+    document.getElementById('ayuda').showModal();
+    return;
+  }
+  if (action === 'reset') {
+    applyView('conjunto');
+    for (const item of document.querySelectorAll('#nav [data-cam]')) item.classList.remove('active');
+    return;
+  }
+  if (action === 'walk') {
+    if (walk.on) exitWalk();
+    else enterWalk();
+    return;
+  }
+  if (walk.on) {
+    if (action === 'rot-l') walk.yaw += 0.35;
+    if (action === 'rot-r') walk.yaw -= 0.35;
+    return;
+  }
+  if (action === 'zoom-in') zoomOrbit(0.82);
+  if (action === 'zoom-out') zoomOrbit(1.22);
+  if (action === 'rot-l') rotateOrbit(0.28);
+  if (action === 'rot-r') rotateOrbit(-0.28);
+  if (action === 'pan-n') panOrbit(0, 1.6);
+  if (action === 'pan-s') panOrbit(0, -1.6);
+  if (action === 'pan-e') panOrbit(1.6, 0);
+  if (action === 'pan-w') panOrbit(-1.6, 0);
+});
+
+document.getElementById('ayuda-cerrar').addEventListener('click', () => {
+  document.getElementById('ayuda').close();
+  sessionStorage.setItem('casas-ayuda', '1');
+});
+
+window.addEventListener('keydown', (ev) => {
+  walk.keys[ev.code] = true;
+  if (ev.code === 'Escape' && walk.on) exitWalk();
+  if (walk.on && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(ev.code)) {
+    ev.preventDefault();
+  }
+});
+window.addEventListener('keyup', (ev) => {
+  walk.keys[ev.code] = false;
+});
+
+renderer.domElement.addEventListener('click', () => {
+  if (walk.on && document.pointerLockElement !== renderer.domElement) {
+    renderer.domElement.requestPointerLock();
+  }
+});
+document.addEventListener('mousemove', (ev) => {
+  if (!walk.on || document.pointerLockElement !== renderer.domElement) return;
+  walk.yaw -= ev.movementX * 0.0022;
+  walk.pitch = Math.max(-1.05, Math.min(1.05, walk.pitch - ev.movementY * 0.0022));
+});
+
+const joy = document.getElementById('joy');
+const joyKnob = document.getElementById('joy-knob');
+function joyAt(clientX, clientY) {
+  const rect = joy.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  let x = (clientX - cx) / (rect.width / 2);
+  let y = (clientY - cy) / (rect.height / 2);
+  const len = Math.hypot(x, y) || 1;
+  if (len > 1) {
+    x /= len;
+    y /= len;
+  }
+  walk.joyX = x;
+  walk.joyY = -y;
+  joyKnob.style.left = `${36 + x * 32}px`;
+  joyKnob.style.top = `${36 + y * 32}px`;
+}
+function joyReset() {
+  walk.joyX = 0;
+  walk.joyY = 0;
+  joyKnob.style.left = '36px';
+  joyKnob.style.top = '36px';
+}
+joy.addEventListener('pointerdown', (ev) => {
+  joy.setPointerCapture(ev.pointerId);
+  joyAt(ev.clientX, ev.clientY);
+});
+joy.addEventListener('pointermove', (ev) => {
+  if (!joy.hasPointerCapture(ev.pointerId)) return;
+  joyAt(ev.clientX, ev.clientY);
+});
+joy.addEventListener('pointerup', joyReset);
+joy.addEventListener('pointercancel', joyReset);
+
+let lookTouch = null;
+renderer.domElement.addEventListener('pointerdown', (ev) => {
+  if (!walk.on || ev.pointerType === 'mouse') return;
+  lookTouch = { x: ev.clientX, y: ev.clientY, id: ev.pointerId };
+});
+renderer.domElement.addEventListener('pointermove', (ev) => {
+  if (!lookTouch || ev.pointerId !== lookTouch.id) return;
+  walk.yaw -= (ev.clientX - lookTouch.x) * 0.005;
+  walk.pitch = Math.max(-1.05, Math.min(1.05, walk.pitch - (ev.clientY - lookTouch.y) * 0.005));
+  lookTouch.x = ev.clientX;
+  lookTouch.y = ev.clientY;
+});
+renderer.domElement.addEventListener('pointerup', (ev) => {
+  if (lookTouch && ev.pointerId === lookTouch.id) lookTouch = null;
+});
+
+if (!sessionStorage.getItem('casas-ayuda')) {
+  document.getElementById('ayuda').showModal();
 }
 
 function onResize() {
@@ -381,8 +830,11 @@ Promise.all([
   });
 
 renderer.setAnimationLoop(() => {
-  controls.update();
+  const dt = Math.min(0.05, clock.getDelta());
+  if (walk.on) updateWalk(dt);
+  else controls.update();
   updateCompass();
+  layoutLabels();
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
 });

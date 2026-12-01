@@ -187,8 +187,16 @@ footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
   pointer-events: none;
   text-align: center;
   color: var(--ink);
-  text-shadow: 0 1px 0 rgba(255, 253, 248, 0.8);
+  text-shadow: 0 1px 0 rgba(255, 253, 248, 0.85);
   transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.tag.tag-hover b,
+.tag.tag-hover span {
+  background: rgba(247, 243, 234, 0.94);
+  border-radius: 4px;
+  padding: 0 5px;
 }
 
 .tag b {
@@ -214,6 +222,97 @@ footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
   transform: translate(-50%, -140%);
 }
 
+#nav {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  width: min(280px, calc(100vw - 32px));
+}
+
+.nav-views, .nav-move {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+#nav button {
+  background: rgba(247, 243, 234, 0.94);
+  min-width: 36px;
+}
+
+#nav button.active {
+  background: var(--ink);
+  color: #f7f3ea;
+}
+
+#joy {
+  position: fixed;
+  left: 372px;
+  bottom: 18px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: rgba(28, 25, 21, 0.18);
+  border: 1px solid rgba(28, 25, 21, 0.28);
+  z-index: 4;
+  touch-action: none;
+}
+
+#joy-knob {
+  position: absolute;
+  left: 36px;
+  top: 36px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--clay);
+}
+
+#walk-floor {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 3;
+  background: rgba(247, 243, 234, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+#ayuda {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  max-width: 420px;
+  background: #f7f3ea;
+  color: var(--ink);
+}
+
+#ayuda h2 {
+  margin: 0 0 8px;
+  font-family: Palatino, Georgia, serif;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 22px;
+}
+
+#ayuda ul {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  line-height: 1.45;
+}
+
+#ayuda::backdrop {
+  background: rgba(28, 25, 21, 0.35);
+}
+
 @media (max-width: 800px) {
   #panel {
     top: auto;
@@ -225,4 +324,7 @@ footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
     border-radius: 16px 16px 0 0;
   }
   #compass { top: 10px; right: 10px; }
+  #nav { top: 84px; bottom: auto; right: 10px; }
+  #walk-floor { bottom: auto; top: 84px; }
+  #joy { left: 16px; bottom: 50vh; }
 }

@@ -53,10 +53,11 @@ Sin esa variable, los assets buscan el prefijo `/casas-mejicanos-visor3d/` y no 
 
 ## Qué se puede hacer en el visor
 
-- Orbitar, hacer zoom y desplazar.
+- Orbitar, hacer zoom y desplazar, con botones en pantalla (acercar, alejar, girar, flechas) y vistas frente, atrás, izquierda, derecha, arriba e isométrica.
+- Recorrer la casa a 1.60 m de altura de ojos (WASD y ratón; en el teléfono, joystick y arrastre). El piso sigue la losa y los peldaños.
 - Encender o apagar cada casa y cada planta (baja, alta, azotea).
 - Ocultar las losas para ver el interior, o cortar el modelo de norte a sur y en altura.
-- Leer el nombre y el área de los ambientes que traen rótulo en el plano.
+- Leer el nombre y el área de los ambientes que traen rótulo en el plano. Los rótulos que quedan detrás de un muro o se pisan en pantalla se ocultan; si compiten, gana el nombre del ambiente. Caseta, tanque y tragaluz solo aparecen en la vista Azotea o al pasar el cursor.
 - Ver el contorno del lote, la calle al sur, la avenida Santiago al oriente y la flecha del norte (el +Y del plano).
 - Mover la hora y el mes del sol (latitud 13.7° N) para mirar la luz natural.
 - Medir una distancia con dos clics.
@@ -90,6 +91,8 @@ PBR (`MeshStandardMaterial` / vidrio con transmisión física):
 - vidrio con transmisión en ventanas y tragaluces
 
 El repetido de cada textura sigue el tamaño real de la muestra (1 m, 1.5 m, 2 m, etc.).
+
+Los muros salen de las polilíneas cerradas de `A-MUROS` y `A-MUROS-MED`. Donde el vano es un hueco entre esas polilíneas (no un recorte de altura), el extractor repone el muro y el glTF abre solo la puerta o la ventana, dejando dintel. También completa la fachada que falta en el borde de la losa (el portón sur de la cochera queda abierto), la junta sísmica con un muro de 15 cm a cada lado, el cerramiento de la escalera y el pretil de 1.00 m. La celosía norte sigue hasta 1.80 m. `npm run build` compara la longitud conservada con el DXF y termina con error si falta muro o queda fachada sin cerrar.
 
 ## Qué está aproximado
 

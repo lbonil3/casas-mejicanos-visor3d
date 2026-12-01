@@ -175,13 +175,48 @@ function finalize(geom, tileMeters) {
   return g;
 }
 
+function pointInRing(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const yi = ring[i][1];
+    const yj = ring[j][1];
+    if (yi > y !== yj > y) {
+      const xi = ring[i][0];
+      const xj = ring[j][0];
+      const xCross = ((xj - xi) * (y - yi)) / (yj - yi || 1e-12) + xi;
+      if (x < xCross) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function distToSeg(px, py, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len2 = dx * dx + dy * dy || 1e-9;
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+function ringDistance(x, y, ring) {
+  if (pointInRing(x, y, ring)) return 0;
+  let best = Infinity;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i];
+    const b = ring[(i + 1) % ring.length];
+    best = Math.min(best, distToSeg(x, y, a[0], a[1], b[0], b[1]));
+  }
+  return best;
+}
+
 function openingCuts(house, floor, z0) {
   const cuts = [];
   for (const w of house.windows) {
     if (w.floor !== floor) continue;
     const zA = z0 + w.sill;
     const zB = zA + w.height;
-    cuts.push(orientedBox(w.width + 0.06, w.height + 0.04, 0.7, w.angle, w.x, w.y, (zA + zB) / 2));
+    const geom = orientedBox(w.width + 0.02, w.height + 0.02, 0.28, w.angle, w.x, w.y, (zA + zB) / 2);
+    cuts.push({ geom, x: w.x, y: w.y });
   }
   for (const d of house.doors) {
     if (d.floor !== floor) continue;
@@ -192,7 +227,11 @@ function openingCuts(house, floor, z0) {
     const theta = Math.atan2(dy, dx);
     const mx = (d.x1 + d.x2) / 2;
     const my = (d.y1 + d.y2) / 2;
-    cuts.push(orientedBox(len + 0.04, d.height, 0.7, theta, mx, my, z0 + d.height / 2));
+    // El corte sigue el vano; si la hoja abre perpendicular, se prueban ambos ejes.
+    for (const ang of [theta, theta + Math.PI / 2]) {
+      const geom = orientedBox(len + 0.02, d.height, 0.28, ang, mx, my, z0 + d.height / 2);
+      cuts.push({ geom, x: mx, y: my });
+    }
   }
   return cuts;
 }
@@ -210,7 +249,8 @@ for (const id of ['C1', 'C2', 'C3']) {
     for (const wall of house.walls[floor]) {
       const solid = extrudeRing(wall.ring, [], z0, z1);
       if (!solid) continue;
-      const { geom, cuts: n } = cutOpenings(solid, cuts);
+      const mine = cuts.filter((cut) => ringDistance(cut.x, cut.y, wall.ring) < 0.2).map((cut) => cut.geom);
+      const { geom, cuts: n } = cutOpenings(solid, mine);
       if (n) process.stdout.write(`${id} ${floor} −${n} `);
       groups[wall.kind] ||= [];
       groups[wall.kind].push(geom);

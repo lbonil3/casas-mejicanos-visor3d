@@ -27,6 +27,14 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dependencias Python
+        run: pip install -r scripts/requirements.txt
+
       - name: Instalar
         run: npm ci
 
