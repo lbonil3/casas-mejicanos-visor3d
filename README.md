@@ -53,7 +53,9 @@ Sin esa variable, los assets buscan el prefijo `/casas-mejicanos-visor3d/` y no 
 
 ## Opción edificio de 4 apartamentos: realidad aumentada
 
-Además del visor de las tres casas, el sitio publica la alternativa de **edificio de 4 apartamentos** (PB de parqueo + 2 niveles, techo de lámina):
+Además del visor de las tres casas, el sitio publica la alternativa de **edificio de 4 apartamentos** (PB de parqueo + 2 niveles, techo de lámina).
+
+**Rev. B (01/12/2026):** rediseño con escalera común abierta en el jardín (tramos de 1.25 m, Art. VI.17/VI.18 de OPAMSS), columnas fuera de las ventanas, 4 estacionamientos de 3.30–3.70 m libres más motos, y modelo 3D/AR generado del mismo modelo que el juego de 50 planos 11×17:
 
 - **Realidad aumentada:** [https://lbonil3.github.io/casas-mejicanos-visor3d/ar/](https://lbonil3.github.io/casas-mejicanos-visor3d/ar/). En iPhone/iPad (Safari) abre AR Quick Look con tres versiones USDZ: maqueta 1:50, maqueta abierta 1:50 (sin techo ni nivel 2), secuencia de construcción animada 1:50 (8 etapas, ~18 s en bucle) y tamaño real 1:1. En Android usa `<model-viewer>` con Scene Viewer / WebXR.
 - **Modelo 3D navegable:** [https://lbonil3.github.io/casas-mejicanos-visor3d/apartamentos/](https://lbonil3.github.io/casas-mejicanos-visor3d/apartamentos/) (página autocontenida, con recorrido a pie).
