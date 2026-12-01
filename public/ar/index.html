@@ -42,7 +42,7 @@
 </header>
 <main>
   <model-viewer id="mv" src="edificio.glb" ios-src="edificio_maqueta.usdz" alt="Modelo 3D del edificio de apartamentos"
-    camera-controls touch-action="pan-y" shadow-intensity="0.8" exposure="1.0" environment-image="neutral"
+    camera-controls autoplay touch-action="pan-y" shadow-intensity="0.8" exposure="1.0" environment-image="neutral"
     camera-orbit="35deg 62deg auto" auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg"
     ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto">
     <button slot="ar-button" class="ar-btn">Ver en mi espacio</button>
@@ -50,6 +50,7 @@
   <div class="row">
     <button class="chip on" data-src="edificio.glb">Completo</button>
     <button class="chip" data-src="edificio_abierto.glb">Abierto (sin techo ni nivel 2)</button>
+    <button class="chip" data-src="edificio_construccion.glb">Construcción animada</button>
   </div>
 
   <h2>En iPhone o iPad</h2>
@@ -63,11 +64,28 @@
       <img src="thumb_abierta.jpg" alt="Maqueta abierta">
       <div class="t"><b>Maqueta abierta 1:50</b><span>Sin techo ni nivel 2: se ven los apartamentos amueblados del nivel 1, la escalera y el parqueo.</span><span class="go">Abrir en AR</span></div>
     </a>
+    <a class="card" rel="ar" href="edificio_construccion.usdz#allowsContentScaling=1">
+      <img src="thumb_construccion.jpg" alt="Secuencia de construcción">
+      <div class="t"><b>Secuencia de construcción 1:50</b><span>El edificio se arma por etapas en unos 18 segundos y se repite: piso y fundaciones, columnas y muros, losas, techo y acabados.</span><span class="go">Abrir en AR</span></div>
+    </a>
     <a class="card" rel="ar" href="edificio_real.usdz#allowsContentScaling=0">
       <img src="thumb_real.jpg" alt="Tamaño real">
       <div class="t"><b>Tamaño real 1:1</b><span>25 × 12 m y 10 m de alto. Para usar en el terreno o en un espacio abierto grande.</span><span class="go">Abrir en AR</span></div>
     </a>
   </div>
+
+  <h2>Etapas de la secuencia</h2>
+  <ol>
+    <li>Piso de planta baja y fundaciones (con el jardín)</li>
+    <li>Columnas, muros y escalera de planta baja</li>
+    <li>Losa de entrepiso N+3.00</li>
+    <li>Muros y escalera del nivel 1</li>
+    <li>Losa de entrepiso N+6.00</li>
+    <li>Muros del nivel 2</li>
+    <li>Techo de lámina, canal y pretil</li>
+    <li>Acabados: ventanas, puertas, barandas, parasoles, muebles, carros y árboles</li>
+  </ol>
+  <p class="sub">Es una secuencia ilustrativa del orden de obra, no un cronograma.</p>
 
   <h2>Cómo usarlo</h2>
   <ol>
@@ -83,7 +101,7 @@
   const mv = document.getElementById('mv');
   document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); b.classList.add('on');
-    mv.src = b.dataset.src; mv.iosSrc = b.dataset.src.includes('abierto') ? 'edificio_abierto.usdz' : 'edificio_maqueta.usdz';
+    mv.src = b.dataset.src; mv.iosSrc = b.dataset.src.includes('abierto') ? 'edificio_abierto.usdz' : b.dataset.src.includes('construccion') ? 'edificio_construccion.usdz' : 'edificio_maqueta.usdz';
   });
 </script>
 </body>
