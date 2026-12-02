@@ -60,6 +60,8 @@ Además del visor de las tres casas, el sitio publica la alternativa de **edific
 - **Realidad aumentada:** [https://lbonil3.github.io/casas-mejicanos-visor3d/ar/](https://lbonil3.github.io/casas-mejicanos-visor3d/ar/). En iPhone/iPad (Safari) abre AR Quick Look con tres versiones USDZ: maqueta 1:50, maqueta abierta 1:50 (sin techo ni nivel 2), construcción en tiempo real 1:50 (~96 s en bucle, pieza por pieza: excavación, zapatas, armaduras, columnas, paredes, losas con puntales y viguetas, escalera, techo, cerramientos y acabados, con camión de concreto, andamios y obreros) y tamaño real 1:1. En Android usa `<model-viewer>` con Scene Viewer / WebXR.
 - **Modelo 3D navegable:** [https://lbonil3.github.io/casas-mejicanos-visor3d/apartamentos/](https://lbonil3.github.io/casas-mejicanos-visor3d/apartamentos/) (página autocontenida, con recorrido a pie).
 
+**Rev. K (02/12/2026):** mobiliario y artefactos detallados (camas, sofás, comedores, cocinas con puertas y salpicadero, baños con mueble y espejo), personas de escala, autos detallados, motos y bicicletas, azotea amueblada (comedor y sala bajo las pérgolas, parrilla, camastros, jardineras y guirnaldas de luz), jardín con bancas, lajas, arbustos y bolardos, y contexto de calle en el AR (acera, cordón, calles y autos estacionados).
+
 Los archivos están en `public/ar/` y `public/apartamentos/`; Vite los copia tal cual a `dist/`, así que no cambian el build del visor de las casas.
 
 ## Qué se puede hacer en el visor
