@@ -19,7 +19,7 @@ El vidrio no usa textura: es un material con transmisión física (`KHR_material
 
 El terreno, la calle y la acera son colores planos, no fotografías.
 
-### Edificio de 4 apartamentos (`public/ar/` y `public/apartamentos/`)
+### Edificio de apartamentos (`public/ar/` y `public/apartamentos/`)
 
 Usa las texturas anteriores (repello exterior e interior, concreto alisado, cerámica en baños y escalera, madera) y estas otras de Poly Haven, también **CC0**, en 1K JPG recomprimidas:
 
