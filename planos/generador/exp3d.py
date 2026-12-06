@@ -332,7 +332,8 @@ def furniture(level):
             hd = f["head"]
             if hd == "E": bx(g, x1 - 0.06, y0, z0, x1, y1, z0 + 1.0, "woodDark", **U); bx(g, x0 + 0.02, y0 + 0.02, z0 + 0.52, x0 + (x1 - x0) * 0.6, y1 - 0.02, z0 + 0.55, "blanket", **U)
             if hd == "W": bx(g, x0, y0, z0, x0 + 0.06, y1, z0 + 1.0, "woodDark", **U); bx(g, x0 + (x1 - x0) * 0.4, y0 + 0.02, z0 + 0.52, x1 - 0.02, y1 - 0.02, z0 + 0.55, "blanket", **U)
-        elif t == "screen":                                              # Rev. K: panel de recibidor de lamas de madera + repisa
+        elif t == "screen":                                              # Rev. K: panel de recibidor de lamas; dic-2026: retirado del modelo 3D a pedido de Luis
+            continue
             x0, y0, x1, y1 = a; k = y0
             while k < y1 - 0.02: bx(g, x0 - 0.02, k, z0, x1 + 0.02, k + 0.04, z0 + 2.40, "wood", **U); k += 0.10
             bx(g, x0 - 0.02, y0, z0, x1 + 0.02, y1, z0 + 0.06, "woodDark", **U); bx(g, x0 - 0.02, y0, z0 + 2.40, x1 + 0.02, y1, z0 + 2.45, "woodDark", **U)
