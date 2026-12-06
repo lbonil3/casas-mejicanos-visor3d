@@ -456,17 +456,9 @@ def upper(E, f, rooms):
 
 # ------------------------------------------------------------------ motos y bicicletas
 def moto(E, x0, y0, x1, y1, col="paint:2b2b2b"):
-    cx = (x0 + x1) / 2; L = y1 - y0
-    for yy in (y0 + 0.33, y1 - 0.33):
-        E._add(dict(t="cylx", x0=_r(cx - 0.06), x1=_r(cx + 0.06), y=_r(yy), z=_r(E.z0 + 0.30), r=0.30, m="tire"))
-        E._add(dict(t="cylx", x0=_r(cx - 0.065), x1=_r(cx + 0.065), y=_r(yy), z=_r(E.z0 + 0.30), r=0.17, m="alu"))
-    E.rbox(cx - 0.12, y0 + 0.45, 0.35, cx + 0.12, y1 - 0.55, 0.62, "steel", r=0.04)               # motor/chasis
-    E.rbox(cx - 0.15, y1 - 0.95, 0.62, cx + 0.15, y1 - 0.55, 0.86, col, r=0.08)                     # tanque
-    E.rbox(cx - 0.13, y0 + 0.35, 0.70, cx + 0.13, y1 - 0.95, 0.80, "black", r=0.05)                 # asiento
-    E.rbox(cx - 0.10, y0 + 0.10, 0.55, cx + 0.10, y0 + 0.45, 0.68, col, r=0.04)                     # guardafango
-    E._add(dict(t="beam", p=[_r(cx), _r(y1 - 0.33), _r(E.z0 + 0.30)], q=[_r(cx), _r(y1 - 0.60), _r(E.z0 + 1.00)], w=0.04, h=0.04, m="steel"))
-    E._add(dict(t="cylx", x0=_r(cx - 0.36), x1=_r(cx + 0.36), y=_r(y1 - 0.60), z=_r(E.z0 + 1.00), r=0.015, m="black"))
-    E.rbox(cx - 0.10, y1 - 0.58, 0.88, cx + 0.10, y1 - 0.46, 1.00, "lampshade", r=0.04)              # faro
+    """Moto (frente hacia +y). Dic-2026: se emite como una sola pieza 'moto' que el visor modela en detalle."""
+    rot = -90 if isinstance(E, Emit90) else 0
+    d = dict(t="moto", c=[_r((x0 + x1) / 2), _r((y0 + y1) / 2)], z=_r(E.z0), L=_r(y1 - y0), col=col, rot=rot); d.update(E.U); E.OUT[E.g].append(d)
 
 
 def bike(E, xc, yc, L=1.70):
