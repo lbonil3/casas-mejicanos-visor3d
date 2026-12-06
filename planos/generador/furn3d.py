@@ -8,6 +8,8 @@ from furn2 import Frame
 
 
 def _r(v): return round(v, 4)
+FRONT = {"N": (0, -1), "S": (0, 1), "E": (-1, 0), "W": (1, 0)}       # lado del respaldo → hacia dónde mira el frente
+FACE = {"N": (0, 1), "S": (0, -1), "E": (1, 0), "W": (-1, 0)}
 
 
 class Emit:
@@ -30,6 +32,17 @@ class Emit:
         d = dict(t="cyl", c=[_r(x), _r(y)], z0=_r(self.z0 + z0), r=r, h=h, m=m)
         if r2 is not None: d["r2"] = r2
         self._add(d)
+
+    # dic-2026: pieza de dibujo modelada en el visor (muebles.js): centro, ancho W, fondo D y frente f (vector en planta)
+    def kit(self, kind, cx, cy, W=None, D=None, f=(0, -1), dz=0.0, **kw):
+        d = dict(t="kit", kind=kind, c=[_r(cx), _r(cy)], z=_r(self.z0 + dz), f=[_r(f[0]), _r(f[1])])
+        if W is not None: d["W"] = _r(W)
+        if D is not None: d["D"] = _r(D)
+        d.update(kw); self._add(d)
+
+    def kitF(self, kind, F, **kw):
+        (ax, ay), (bx, by) = F.p(0, 0), F.p(F.W, F.D)
+        self.kit(kind, (ax + bx) / 2, (ay + by) / 2, F.W, F.D, FRONT[F.back], **kw)
 
     # ---- en marco local (s a lo largo del respaldo, t hacia el frente)
     def lb(self, F, s0, t0, s1, t1, z0, z1, m, r=None):
@@ -66,7 +79,85 @@ def plant(E, x, y, h=1.1):
     E.ell(x + 0.10, y - 0.06, 0.30 + h * 0.75, 0.20, 0.20, h * 0.25, "leaves")
 
 
+def draw_kit(E, f):
+    """Dic-2026: muebles y objetos de dibujo (el visor los modela en muebles.js). Devuelve False si el tipo no tiene modelo."""
+    t, a = f["t"], f["a"]
+    if t == "bed":
+        E.kitF("bed", Frame(*a, f["head"]))
+    elif t == "ns":
+        E.kitF("ns", Frame(*a, f.get("back", "N")))
+    elif t == "closet":
+        E.kitF("closet", Frame(*a, f.get("back") or ("E" if f["rod"] == "y" else "N")))
+    elif t == "desk":
+        x0, y0, x1, y1 = a; back = "E" if (y1 - y0) > (x1 - x0) else "N"; F = Frame(x0, y0, x1, y1, back)
+        E.kitF("desk", F)
+        cx, cy = F.p(F.W * 0.5, F.D + 0.30); fx, fy = FRONT[back]
+        E.kit("ochair", cx, cy, f=(-fx, -fy))
+    elif t in ("sofa", "arm"):
+        F = Frame(*a, f.get("back", "N"))
+        E.kitF(t, F, **({"col": "cfbf9f"} if t == "arm" else {}))
+    elif t == "ctable":
+        E.kitF("ctable", Frame(*a, "N"))
+    elif t == "tv":
+        x0, y0, x1, y1 = a; back = "W" if (y1 - y0) > (x1 - x0) else "S"
+        if x0 > 13.0 and back == "W": back = "E"
+        F = Frame(x0, y0, x1, y1, f.get("back") or back); E.kitF("tv", F)
+        px, py = F.p(F.W + 0.25, 0.20); E.kit("plant", px, py, h=1.2)
+    elif t == "dtable":
+        x0, y0, x1, y1 = a; F = Frame(x0, y0, x1, y1, "N")
+        E.kitF("dtable", F, pendant=False)                   # la lámpara colgante ya sale de las luminarias (tipo C)
+        n = max(2, round((x1 - x0) / 0.62))
+        for k in range(n):
+            cx = x0 + (x1 - x0) * (k + 0.5) / n
+            E.kit("chair", cx, y0 - 0.24, 0.44, 0.42, (0, 1)); E.kit("chair", cx, y1 + 0.24, 0.44, 0.42, (0, -1))
+    elif t == "stove":
+        x0, y0, x1, y1 = a; wide = (x1 - x0) >= (y1 - y0)
+        E.kit("cooktop", (x0 + x1) / 2, (y0 + y1) / 2, max(x1 - x0, y1 - y0), min(x1 - x0, y1 - y0), (0, -1) if wide else (1, 0))
+    elif t == "sink":
+        E.kitF("sink", Frame(*a, "N"))
+    elif t == "fridge":
+        x0, y0, x1, y1 = a; E.kitF("fridge", Frame(x0, y0, x1, y1, f.get("back") or ("E" if x0 < 13 else "W")))
+    elif t == "wc":
+        ux, uy = FACE[f["face"]]; E.kit("wc", a[0] - ux * 0.07, a[1] - uy * 0.07, f=(ux, uy))
+    elif t == "lav":
+        E.kit("lav", a[0], a[1], 0.55, 0.45, FACE[f["face"]])
+    elif t == "planter":
+        x0, y0, x1, y1 = a; E.kit("planter", (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0)
+    elif t == "pot":
+        E.kit("pot", a[0], a[1], r=f.get("r", 0.25))
+    elif t == "grill":
+        E.kitF("grill", Frame(*a, f.get("back", "N")))
+    elif t == "lounger":
+        E.kitF("lounger", Frame(*a, f.get("head", "N")))
+    elif t == "bench":
+        E.kitF("bench", Frame(*a, f.get("back", "W")))
+    elif t == "stone":
+        E.kit("stone", a[0], a[1], seed=int(a[0] * 7 + a[1] * 13) % 97)
+    elif t == "shrub":
+        E.kit("shrub", a[0], a[1], r=f.get("r", 0.35), seed=int(a[0] * 11 + a[1] * 5) % 89)
+    elif t == "bollard":
+        E.kit("bollard", a[0], a[1])
+    elif t == "island":                                                 # isla de madera + cubierta (piezas simples) y bancos de dibujo
+        x0, y0, x1, y1 = a; side = f.get("seats", "W")
+        E.box(x0 + 0.05, y0 + 0.03, 0.0, x1 - 0.05, y1 - 0.03, 0.10, "black")
+        E.rbox(x0, y0, 0.10, x1, y1, 0.88, "woodLight", r=0.01)
+        if side in ("S", "N"):
+            sg = -1 if side == "S" else 1
+            E.rbox(x0 - 0.02, y0 - 0.25 if sg < 0 else y0, 0.88, x1 + 0.02, y1 if sg < 0 else y1 + 0.25, 0.92, "counter", r=0.01)
+            ys = (y0 - 0.30) if sg < 0 else (y1 + 0.30); n = max(2, round((x1 - x0) / 0.50))
+            for k in range(n): E.kit("stool", x0 + (x1 - x0) * (k + 0.5) / n, ys, f=(0, -sg), col=["cda35a", "3d6f72", "b9674f"][k % 3])
+        else:
+            ov = -0.25 if side == "W" else 0.25
+            E.rbox(x0 + ov if side == "W" else x0, y0 - 0.02, 0.88, x1 if side == "W" else x1 + 0.25, y1 + 0.02, 0.92, "counter", r=0.01)
+            xs = x0 - 0.30 if side == "W" else x1 + 0.30
+            for k, yy in enumerate((y0 + 0.40, y1 - 0.40)): E.kit("stool", xs, yy, f=(1 if side == "W" else -1, 0), col=["cda35a", "3d6f72"][k])
+    else:
+        return False
+    return True
+
+
 def draw(E, f, level_rooms=None):
+    if draw_kit(E, f): return True
     t, a = f["t"], f["a"]
     if t == "bed":
         x0, y0, x1, y1 = a; F = Frame(x0, y0, x1, y1, f["head"]); W, D = F.W, F.D
@@ -296,7 +387,7 @@ def extras(E_for, level, E_people=None):
                 person3d(E_people, x, y, (fc[0] / n, fc[1] / n), h, kind, walk); E_people.z0 = zb_
     if level == "PB": return
     for (x, y) in ((6.45, 4.55), (19.45, 4.55)):
-        plant(E_for(x, y), x, y, h=1.3)
+        E_for(x, y).kit("plant", x, y, h=1.3)
 
 
 # ------------------------------------------------------------------ autos
@@ -463,6 +554,7 @@ def moto(E, x0, y0, x1, y1, col="paint:2b2b2b"):
 
 def bike(E, xc, yc, L=1.70):
     """Bicicleta en el bicicletero, a lo largo de x."""
+    E.kit("bike", xc, yc, f=(0, -1), col="1f6fb5"); return
     for xx in (xc - L / 2 + 0.34, xc + L / 2 - 0.34):
         E._add(dict(t="cyly", x=_r(xx), y0=_r(yc - 0.02), y1=_r(yc + 0.02), z=_r(E.z0 + 0.34), r=0.34, m="tire"))
         E._add(dict(t="cyly", x=_r(xx), y0=_r(yc - 0.025), y1=_r(yc + 0.025), z=_r(E.z0 + 0.34), r=0.30, m="glass"))
@@ -477,6 +569,7 @@ def bike(E, xc, yc, L=1.70):
 def bike_wall(E, xc, yw, dz=0.0, col="paint:1f6fb5"):
     """Rev. L: bicicleta colgada en vertical de un gancho en el muro (rueda delantera arriba); yw = cara del muro, la bici queda hacia −y."""
     z0 = 0.50 + dz
+    E.kit("bike", xc, yw - 0.36, f=(1, 0), dz=z0 + 0.51, col=col.split(":")[1], hang=True); return
     P = lambda u, v: (yw - 0.02 - v, E.z0 + z0 + u)                      # (a lo largo, alto) de la bici en reposo → (y, z) colgada
     for u in (0.0, 1.02):
         y_, z_ = P(u, 0.34)
@@ -514,11 +607,12 @@ class Emit90(Emit):
 
 def fan3d(E, x, y, zc, r=0.66):
     """Ventilador de techo con luz (estático; el visor web lo hace girar)."""
-    E._add(dict(t="fan", c=[_r(x), _r(y)], z=_r(E.z0 + zc), r=r, m="woodDark"))
+    E._add(dict(t="fan", c=[_r(x), _r(y)], z=_r(E.z0 + zc + 0.30), r=r, m="woodDark"))   # dic-2026: z = cielo (el modelo cuelga)
 
 
 def lum3d(E, x, y, t, zc):
-    """Luminaria en el cielo o losa: plafones, downlights, regletas, colgantes."""
+    """Luminaria en el cielo o losa: plafones, downlights, regletas, colgantes. Dic-2026: pieza de dibujo colgada del cielo."""
+    if t in ("P", "H", "Q", "D", "R", "C", "E"): E.kit("lum", x, y, dz=zc, type=t); return
     if t in ("P", "H"): E.cyl(x, y, zc - 0.05, 0.16, 0.05, "lampshade", r2=0.15)
     elif t == "Q": E.cyl(x, y, zc - 0.06, 0.22, 0.06, "lampshade", r2=0.20)
     elif t == "D": E.cyl(x, y, zc - 0.02, 0.085, 0.02, "lampshade")

@@ -360,9 +360,10 @@ def furniture(level):
         elif t == "stove": x0, y0, x1, y1 = a; bx(g, x0 + 0.02, y0 + 0.02, z0 + 0.90, x1 - 0.02, y1 - 0.02, z0 + 0.92, "black", **U)
         elif t == "sink": x0, y0, x1, y1 = a; bx(g, x0, y0, z0 + 0.86, x1, y1, z0 + 0.91, "steel", **U)
         elif t == "heater":                                  # Rev. K: calentador instantáneo de muro
-            x0, y0, x1, y1 = f["unit"]
-            OUT[g].append(dict(t="rbox", a=[x0, y0, z0 + 1.30, x1, y1, z0 + 1.85], r=0.02, m="white", **U))
-            for xx in ((x0 + x1) / 2 - 0.05, (x0 + x1) / 2 + 0.05): cyl(g, xx, (y0 + y1) / 2, z0 + 1.05, 0.012, 0.25, "steel", **U)
+            x0, y0, x1, y1 = f["unit"]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            for (dx, dy), hx in (((1, 0), (x1 - x0) / 2), ((-1, 0), (x1 - x0) / 2), ((0, 1), (y1 - y0) / 2), ((0, -1), (y1 - y0) / 2)):   # dic-2026: de espaldas al muro
+                if not ROOMS_U[level].contains(Point(cx + dx * (hx + 0.06), cy + dy * (hx + 0.06))):
+                    furn3d.Emit(OUT, g, z0, U).kit("heater", cx + dx * hx, cy + dy * hx, f=(-dx, -dy), W=round(min(0.40, max(x1 - x0, y1 - y0)), 3)); break
         elif t == "cs":                                      # Rev. K: puertas plegables del clóset de servicio
             (dx, dy0), (_, dy1) = m.CS_DOOR[f["poly"]]
             OUT[g].append(dict(t="box", a=[round(dx - 0.02, 4), round(dy0 - 0.03, 4), z0 + 2.10, round(dx + 0.02, 4), round(dy1 + 0.03, 4), z0 + 2.16], m="woodLight", **U))
@@ -381,15 +382,25 @@ def furniture(level):
                 rp = [r for r in m.room_polys(level) if r["code"] == f["room"]]
                 if rp: gg = gg.intersection(rp[0]["poly"])
             prism(g, gg, z0 + 0.012, z0 + 0.05, "white", **U)
+            if gg.geom_type == "Polygon":                                # dic-2026: regadera, mezcladora y repisa en el muro más largo de la ducha
+                cs = list(gg.exterior.coords); best = None
+                for p_, q_ in zip(cs[:-1], cs[1:]):
+                    L_ = math.hypot(q_[0] - p_[0], q_[1] - p_[1])
+                    if L_ < 0.6: continue
+                    mx, my = (p_[0] + q_[0]) / 2, (p_[1] + q_[1]) / 2; nx, ny = (q_[1] - p_[1]) / L_, -(q_[0] - p_[0]) / L_
+                    if gg.contains(Point(mx + nx * 0.05, my + ny * 0.05)): nx, ny = -nx, -ny
+                    if ROOMS_U[level].contains(Point(mx + nx * 0.08, my + ny * 0.08)): continue
+                    if best is None or L_ < best[0]: best = (L_, mx, my, -nx, -ny)
+                if best: furn3d.Emit(OUT, g, z0, U).kit("shower", best[1], best[2], f=(round(best[3], 3), round(best[4], 3)))
         elif t == "moto": furn3d.moto(furn3d.Emit(OUT, g, z0, U), *a, col=["paint:2b2b2b", "paint:b3191c", "paint:1f3b5c"][int(a[0]) % 3])
         elif t == "bikes":
             if f.get("wall"):                                           # Rev. L: 3 bicicletas colgadas del muro del fondo del cajón E-1
                 for k_ in range(3): furn3d.bike_wall(furn3d.Emit(OUT, g, z0, U), a[0] + 0.25 + k_ * (a[2] - a[0] - 0.5) / 2, a[3], dz=0.22 * (k_ % 2), col=["paint:1f6fb5", "paint:b3191c", "paint:2f7d4f"][k_])
             else:
                 for k_ in range(3): furn3d.bike(furn3d.Emit(OUT, g, z0, U), (a[0] + a[2]) / 2, a[1] + 0.3 + k_ * 0.6)
-        elif t == "pump": cyl(g, a[0], a[1], z0, f["r"], 0.45, "tank", **U)
-        elif t == "hyd": cyl(g, a[0], a[1], z0, f["r"], 1.30, "tank", **U)
-        elif t == "panel": x0, y0, x1, y1 = a; bx(g, x0, y0, z0 + 1.2, x1, y1, z0 + 1.9, "alu", **U)
+        elif t == "pump": furn3d.Emit(OUT, g, z0, U).kit("pump", a[0], a[1], f=(0, -1))
+        elif t == "hyd": furn3d.Emit(OUT, g, z0, U).kit("hyd", a[0], a[1], r=f["r"])
+        elif t == "panel": pass                                         # dic-2026: los tableros salen de mep.PANELS (wall_items)
         elif t == "duct": x0, y0, x1, y1 = a; bx(g, x0, y0, z0, x1, y1, z0 + 2.75, "wall", u=f"w:{level}:*", k="wall", lv=level)
         elif t == "chase" and not f.get("hidden"): x0, y0, x1, y1 = a; bx(g, x0, y0, z0, x1, y1, z0 + 2.75, "wall", u=f"w:{level}:*", k="wall", lv=level)
     # Rev. K: luminarias y ventiladores de techo en 3D
@@ -415,8 +426,37 @@ def furniture(level):
             for (yh, cy_) in ((y0_, 1.0), (y1_, -1.0)):
                 OUT[g].append(dict(t="door", h=[round(dx, 4), round(yh, 4)], c=[0.0, cy_], o=list(o_), w=round(w_, 4), z0=round(z0, 4), z1=round(z0 + 2.10, 4),
                                    th=0.03, m="woodLight", open0=False, tag="CS", u=f"f:{level}:cs{side}", k="furn", acab=True, lv=level))
+    wall_items(level, g)
     furn3d.extras(lambda x, y: furn3d.Emit(OUT, g, z0, dict(acab=True, u=f"f:{level}:{room_at(level, x, y)}", k="furn", lv=level)), level,
                   furn3d.Emit(OUT, g, z0, dict(nocv=True, u="people", k="people", lv=level)))
+
+def wall_front(level, x, y, e=0.06):
+    """Dic-2026: hacia dónde mira un objeto puesto en la cara de un muro en (x, y): el lado que cae dentro de un ambiente."""
+    R = ROOMS_U[level]
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if R.contains(Point(x + dx * e, y + dy * e)) and not R.contains(Point(x - dx * e, y - dy * e)): return (dx, dy)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if R.contains(Point(x + dx * e, y + dy * e)): return (dx, dy)
+    return None
+
+def wall_items(level, g):
+    """Dic-2026: interruptores, tomacorrientes, intercomunicadores, tableros y centro de medidores en 3D (desde mep)."""
+    key = "PB" if level == "PB" else "T"
+    def put(kind, x, y, hy, **kw):
+        fr = wall_front(level, x, y); kw['y'] = hy
+        if fr is None: return
+        z0 = m.zfloor(x, y) if level == "PB" else m.LEVELS[level]
+        furn3d.Emit(OUT, g, z0, dict(acab=True, u=f"f:{level}:{room_at(level, x, y)}", k="furn", lv=level)).kit(kind, x, y, f=fr, **kw)
+    for (x, y, t, c) in mep.SW[key]:
+        if t == "S": put("switch", x, y, 2.30, sensor=True)
+        else: put("switch", x, y, 1.20, gangs=int(t[0]) if t[0].isdigit() else 1)
+    for (x, y, t, c, h) in mep.TO[key]:
+        if t == "H": continue
+        put("outlet", x, y, round(h + 0.06, 3), type=t)
+    for (x, y) in mep.INTERCOM[key]: put("intercom", x, y, 1.45)
+    for (tag, x, y) in mep.PANELS[key]:
+        if tag == "CM": put("meters", x, y, 1.40, n=3)
+        else: put("panel", x, y, 1.55)
 
 # ------------------------------------------------------------------ sitio
 GARDEN = m.PATIO.difference(m.stair_poly()).difference(box(m.PATIO_X0, 6.75, m.PATIO_X1, 7.60)).difference(box(11.0, 6.75, 15.0, 12.0))
@@ -435,8 +475,7 @@ def site():
     tap = LineString([(0.0, 0.0), (2.95, 13.36), (28.08, 8.72)]).buffer(0.075, cap_style=2, join_style=2).intersection(m.LOTP).difference(m.FLOOR.buffer(0.02))
     prism("pb", tap, GROUND, 2.50, "ext", chunk=WALL_CHUNK, u="tapia:*", k="tapia", lv="PB")
     for i, (x, y, h) in enumerate(TREES):
-        cyl("pb", x, y, -0.10, 0.12, h + 0.10, "bark", acab=True, u=f"tree:{i}", k="tree")
-        OUT["pb"].append(dict(t="tree", c=[x, y], z=h, acab=True, u=f"tree:{i}", k="tree"))
+        OUT["pb"].append(dict(t="kit", kind="tree", c=[x, y], z=round(m.ground_z(x, y) if hasattr(m, "ground_z") else 0.0, 3), f=[0, -1], h=h + 1.0, seed=7 + i, acab=True, u=f"tree:{i}", k="tree"))   # dic-2026: árbol de dibujo
     # Rev. K: contexto urbano para el AR (acera, cordón, calle y auto estacionado); el visor web usa su propio entorno
     S_ = dict(nocv=True, u="street:ar", k="site")
     # Rev. K: acera, cordón y calle con la pendiente del Pje. Quinta Amalia (sube al poniente)
@@ -654,6 +693,7 @@ def bbox_items(items):
         elif t == "car": r_ = it["L"] / 2; xs += [it["c"][0] - r_, it["c"][0] + r_]; ys += [it["c"][1] - r_, it["c"][1] + r_]; zs += [it["z"], it["z"] + 1.45]
         elif t == "moto": xs += [it["c"][0] - 0.4, it["c"][0] + 0.4]; ys += [it["c"][1] - 1.0, it["c"][1] + 1.0]; zs += [it["z"], it["z"] + 1.25]
         elif t == "appl": a = it["a"]; xs += [a[0], a[2]]; ys += [a[1], a[3]]; zs += [it["z"], it["z"] + 1.75]
+        elif t == "kit": r_ = max(it.get("W", 0.6), it.get("D", 0.6)) / 2 + 0.1; xs += [it["c"][0] - r_, it["c"][0] + r_]; ys += [it["c"][1] - r_, it["c"][1] + r_]; zs += [it["z"] - 1.0, it["z"] + 2.2]
         elif t == "tree": xs += [it["c"][0] - 1.3, it["c"][0] + 1.3]; ys += [it["c"][1] - 1.3, it["c"][1] + 1.3]; zs += [0, it["z"] + 1.6]
     return min(xs), min(ys), min(zs), max(xs), max(ys), max(zs)
 
