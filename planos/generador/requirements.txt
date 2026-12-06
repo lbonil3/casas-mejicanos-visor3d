@@ -1,0 +1,8 @@
+# Versiones con las que se generó y se comprobó el juego Rev. L (Python 3.13)
+matplotlib==3.11.2
+shapely==2.2.0
+numpy==2.5.3
+openpyxl==3.1.5
+pikepdf==10.16.0
+pillow==12.3.0
+openseespy==3.8.0.0
