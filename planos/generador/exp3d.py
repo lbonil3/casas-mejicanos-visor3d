@@ -652,6 +652,7 @@ def bbox_items(items):
         elif t == "ell": c = it["c"]; e = it["s"]; xs += [c[0] - e[0], c[0] + e[0]]; ys += [c[1] - e[1], c[1] + e[1]]; zs += [c[2] - e[2], c[2] + e[2]]
         elif t == "person": xs += [it["c"][0] - 0.3, it["c"][0] + 0.3]; ys += [it["c"][1] - 0.3, it["c"][1] + 0.3]; zs += [it["z"], it["z"] + it["h"]]
         elif t == "car": r_ = it["L"] / 2; xs += [it["c"][0] - r_, it["c"][0] + r_]; ys += [it["c"][1] - r_, it["c"][1] + r_]; zs += [it["z"], it["z"] + 1.45]
+        elif t == "moto": xs += [it["c"][0] - 0.4, it["c"][0] + 0.4]; ys += [it["c"][1] - 1.0, it["c"][1] + 1.0]; zs += [it["z"], it["z"] + 1.25]
         elif t == "appl": a = it["a"]; xs += [a[0], a[2]]; ys += [a[1], a[3]]; zs += [it["z"], it["z"] + 1.75]
         elif t == "tree": xs += [it["c"][0] - 1.3, it["c"][0] + 1.3]; ys += [it["c"][1] - 1.3, it["c"][1] + 1.3]; zs += [0, it["z"] + 1.6]
     return min(xs), min(ys), min(zs), max(xs), max(ys), max(zs)
