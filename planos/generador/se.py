@@ -1,5 +1,4 @@
 """Hojas de estructura (predimensionamiento): E-01 a E-07."""
-import rutas
 import math
 import m, plans, elev
 from dr import *
@@ -62,7 +61,7 @@ def E01(pdf):
         "4. Sismo (Rev. G, análisis preliminar, resumen en E-08): Norma Técnica para Diseño por Sismo; zona I, A = 0.40; I = 1.0; suelo S2 supuesto (Co = 2.75, To = 0.50 s); marcos de concreto con detallado especial R = 12, Cd = 8; T = 0.38 s; Cs = 0.0917; V = 57.3 t (servicio); torsión accidental 5 % × 1.27; deriva Cd·Δ ≤ 0.015 h.",
         "5. Las secciones de la Rev. G (C-1 0.40 × 0.55 con 12 #7 y lado largo norte–sur, V-1 0.30 × 0.50, V-2 0.30 × 0.55 y zapatas de E-03) cumplen derivas, columna fuerte–viga débil (≥ 1.20), cortante en nudos y presión en suelo en el modelo 3D preliminar. La memoria completa va aparte y la firma el ingeniero.",
         "6. Suelo: capacidad admisible supuesta qa = 15 t/m² a −1.50 m. Obligatorio estudio de suelos (tierra blanca/talpetate típicos del AMSS; verificar colapsabilidad y erosión). Desplante mínimo −1.50 m.",
-        "7. Rev. L: la cisterna pasa al jardín poniente. Las zapatas B3, B4 y E1 vecinas a la cisterna se desplantan al nivel de fondo de cisterna (≈ −3.10 m) o se diseñan los muros de la cisterna para el empuje (E-07).",
+        "7. Rev. L: la cisterna va bajo el jardín poniente. Las zapatas B3, B4 y E1, vecinas a la cisterna, se desplantan al nivel del fondo de la cisterna (−3.10 m) con concreto ciclópeo bajo la zapata. Primero se cuela la cisterna y luego se rellena compactado a su alrededor (E-07).",
         "8. Pérgolas de azotea (etapa 2): madera tratada o tubo ASTM A500 Gr. B, ancladas a la losa con placas y pernos de expansión; no aportan carga relevante.",
         "9. Inspección antes de cada colado (supervisión del propietario + visita del ingeniero estructural): fondo y tamaño de zapatas; armado, estribos y ganchos de 135° de columnas y nudos; separadores y recubrimientos; armado de vigas y bastones; cilindros de concreto (3 por colado, f'c a 28 días) y vibrado.",
     ], fs=5.6, width=125)
@@ -392,7 +391,7 @@ def E07(pdf):
 # ------------------------------------------------------------------ E-08 resumen del análisis sísmico (Rev. F)
 def E08(pdf):
     import json
-    S = json.load(open(rutas.aqui("sismo_resumen.json")))
+    S = json.load(open("/home/claude/set2/sismo_resumen.json"))
     fig, fr = page("E-08", "Resumen del análisis sísmico preliminar", "Sin escala")
     fr.text(0.7, 10.5, "RESUMEN DEL ANÁLISIS SÍSMICO PRELIMINAR — ESTRUCTURA REV. G", fontsize=8, fontweight="bold")
     y = notes(fr, 0.7, 10.28, [

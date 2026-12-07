@@ -464,7 +464,7 @@ fu("T", "island", 16.00, 3.70, 16.70, 5.10, seats="E")                    # Rev.
 fu("T", "cs", poly="B"); fu("T", "heater", 25.79, 6.25, r=0.24, unit=(25.62, 6.32, 25.96, 6.45))
 fu("T", "bed", 18.05, 7.50, 19.95, 8.90, head="W")                  # Rev. K: dormitorio 2 B (con baño privado), cama matrimonial 1.40
 fu("T", "ns", 18.05, 7.05, 18.50, 7.50); fu("T", "ns", 18.05, 8.90, 18.50, 9.35)
-fu("T", "closet", 21.34, 8.05, 21.94, 8.69, rod="y")          # Rev. L: termina antes de la columna C7 (0.64 m; la puerta del baño impide correrlo al sur)
+fu("T", "closet", 20.30, 9.17, 21.94, 9.77, rod="x", back="N")   # dic-2026: clóset de 1.64 m en el muro norte del dormitorio 2 B (antes 0.64 m junto a la puerta del baño)
 # Rev. L: baño privado B reacomodado: ducha de 0.90 en la esquina de mayor fondo e inodoro contra el muro norte
 fu("T", "wc", 23.42, 8.47, face="S"); fu("T", "lav", 22.45, 7.035, face="N"); fu("T", "shower", 22.06, 8.10, 22.96, 9.40, room="B-06")   # baño privado B
 fu("T", "wc", 25.25, 8.20, face="S"); fu("T", "lav", 26.33, 7.20, face="W"); fu("T", "shower", 23.96, 7.55, 24.90, 9.00, room="B-07")  # baño 2 B
@@ -475,7 +475,7 @@ fu("T", "chase", 2.05, 5.48, 2.25, 5.68, tag="BAN-5"); fu("T", "chase", 25.40, 5
 fu("T", "chase", 11.12, 6.20, 11.34, 6.42, tag="BAN-2", hidden=True); fu("T", "chase", 14.66, 6.20, 14.88, 6.42, tag="BAN-3", hidden=True)
 fu("T", "duct", 11.61, 2.60, 11.91, 3.20, tag="DH"); fu("T", "duct", 14.09, 2.60, 14.39, 3.20, tag="DE")
 # Rev. K (revisión de distribución): panel de recibidor de lamas junto a la puerta y clóset de blancos en el pasillo
-fu("T", "screen", 10.40, 1.10, 10.46, 2.70); fu("T", "screen", 15.54, 1.10, 15.60, 2.70)
+# dic-2026: se quitó el panel de recibidor de lamas (pedido de Luis)
 fu("T", "closet", 4.15, 6.24, 6.60, 6.69, rod="x", linen=True); fu("T", "closet", 18.32, 6.24, 20.10, 6.69, rod="x", linen=True)          # Rev. L: empieza después de la columna B6
 fu("T", "ext", 11.61, 4.60)                                          # extintor PQS en pasillo común
 # --- planta baja (Rev. L: 5 cajones, apto. C, bodegas pequeñas, basura y bombas al ala poniente, cisterna bajo el jardín)
