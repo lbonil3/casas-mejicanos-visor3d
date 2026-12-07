@@ -160,7 +160,7 @@ NOTES_T = [
     "4. Cocina eléctrica (sin gas). Calentador instantáneo de 18 kW y torre lavadora-secadora en el clóset de servicio C.S.",
     "5. Barandal de vidrio templado h = 1.00 m en V-2, V-5 y V-10.",
     "6. Cotas en A-06. Mobiliario referencial.",
-    "7. Apto. B: dormitorio principal en la esquina (B-03); B-05 es el dormitorio 2, con baño privado. Panel de recibidor de lamas junto a P-2 y clóset de blancos (0.45 m) en cada pasillo.",
+    "7. Apto. B: dormitorio principal en la esquina (B-03); B-05 es el dormitorio 2, con baño privado. Clóset de blancos (0.45 m) en cada pasillo.",
     "8. Celosías de lamas de acero (+2.40 a +10.00) a los costados de la escalera: privacidad de V-10 y V-12, ≥ 50 % libre.",
     "9. Rev. L: baños del apto. A 0.60 m más anchos (tabique en x = 4.55); baño privado B con ducha de 0.90 en la esquina de mayor fondo.",
 ]
