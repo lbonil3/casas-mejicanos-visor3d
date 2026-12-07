@@ -332,7 +332,8 @@ def furniture(level):
             hd = f["head"]
             if hd == "E": bx(g, x1 - 0.06, y0, z0, x1, y1, z0 + 1.0, "woodDark", **U); bx(g, x0 + 0.02, y0 + 0.02, z0 + 0.52, x0 + (x1 - x0) * 0.6, y1 - 0.02, z0 + 0.55, "blanket", **U)
             if hd == "W": bx(g, x0, y0, z0, x0 + 0.06, y1, z0 + 1.0, "woodDark", **U); bx(g, x0 + (x1 - x0) * 0.4, y0 + 0.02, z0 + 0.52, x1 - 0.02, y1 - 0.02, z0 + 0.55, "blanket", **U)
-        elif t == "screen":                                              # Rev. K: panel de recibidor de lamas de madera + repisa
+        elif t == "screen":                                              # Rev. K: panel de recibidor de lamas; dic-2026: retirado del modelo 3D a pedido de Luis
+            continue
             x0, y0, x1, y1 = a; k = y0
             while k < y1 - 0.02: bx(g, x0 - 0.02, k, z0, x1 + 0.02, k + 0.04, z0 + 2.40, "wood", **U); k += 0.10
             bx(g, x0 - 0.02, y0, z0, x1 + 0.02, y1, z0 + 0.06, "woodDark", **U); bx(g, x0 - 0.02, y0, z0 + 2.40, x1 + 0.02, y1, z0 + 2.45, "woodDark", **U)
@@ -455,8 +456,7 @@ def wall_items(level, g):
         put("outlet", x, y, round(h + 0.06, 3), type=t)
     for (x, y) in mep.INTERCOM[key]: put("intercom", x, y, 1.45)
     for (tag, x, y) in mep.PANELS[key]:
-        if tag == "CM": put("meters", x, y, 1.40, n=3)
-        else: put("panel", x, y, 1.55)
+        if tag != "CM": put("panel", x, y, 1.55)                       # el centro de medición va en la pared norte (sitio)
 
 # ------------------------------------------------------------------ sitio
 GARDEN = m.PATIO.difference(m.stair_poly()).difference(box(m.PATIO_X0, 6.75, m.PATIO_X1, 7.60)).difference(box(11.0, 6.75, 15.0, 12.0))
@@ -508,10 +508,8 @@ def site():
     for (x, y, t, c) in mep.LUM["PB"]:
         if t == "B": furn3d.draw(Eg, dict(t="bollard", a=(x, y, 0, 0)))
     ya_, yb_ = m.CM_N                                                   # centro de medición (6 medidores) sobre la pared norte, junto a la esquina nororiente
-    seg("pb", (ya_, m.yb(ya_) + 0.09), (yb_, m.yb(yb_) + 0.09), 0.18, 0.15, 1.35, "alu", acab=True, u="site:meter", k="door")
-    for k_ in range(3):
-        yy = ya_ + (yb_ - ya_) * (k_ + 0.5) / 3
-        for zz in (0.50, 1.00): seg("pb", (yy - 0.13, m.yb(yy - 0.13) + 0.19), (yy + 0.13, m.yb(yy + 0.13) + 0.19), 0.02, zz - 0.13, zz + 0.13, "glassDark", acab=True, u="site:meter", k="door")
+    xm_ = (ya_ + yb_) / 2; dl_ = (m.yb(yb_) - m.yb(ya_)) / (yb_ - ya_); nn_ = math.hypot(1, dl_)   # dic-2026: gabinete de dibujo con 6 medidores (2 filas de 3)
+    furn3d.Emit(OUT, "pb", m.ground_z(xm_, m.yb(xm_) + 0.3), dict(acab=True, u="site:meter", k="door")).kit("meters", xm_, m.yb(xm_), f=(round(-dl_ / nn_, 4), round(1 / nn_, 4)), n=3, rows=2, y=0.80)
     ax0, ay0, ax1, ay1 = m.ANDA_BOX; za_ = m.ground_z((ax0 + ax1) / 2, (ay0 + ay1) / 2)
     bx("pb", ax0, ay0, za_ - 0.10, ax1, ay1, za_ + 0.03, "concrete", u="site:anda", k="door")
 
