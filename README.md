@@ -53,7 +53,7 @@ Sin esa variable, los assets buscan el prefijo `/casas-mejicanos-visor3d/` y no 
 
 ## Opción edificio de apartamentos: realidad aumentada
 
-Además del visor de las tres casas, el sitio publica la alternativa de **edificio de apartamentos** (PB de parqueo + 2 niveles y azotea transitable; 5 apartamentos desde la Rev. L).
+Además del visor de las tres casas, el sitio publica la alternativa de **edificio de apartamentos** (PB de parqueo + 2 niveles y azotea transitable; 5 apartamentos desde la Rev. L; lote catastral desde la Rev. M).
 
 **Rev. B (01/12/2026):** rediseño con escalera común abierta en el jardín (tramos de 1.25 m, Art. VI.17/VI.18 de OPAMSS), columnas fuera de las ventanas, 4 estacionamientos de 3.30–3.70 m libres más motos, y modelo 3D/AR generado del mismo modelo que el juego de 50 planos 11×17:
 
@@ -63,6 +63,8 @@ Además del visor de las tres casas, el sitio publica la alternativa de **edific
 **Rev. K (02/12/2026):** mobiliario y artefactos detallados (camas, sofás, comedores, cocinas con puertas y salpicadero, baños con mueble y espejo), personas de escala, autos detallados, motos y bicicletas, azotea amueblada (comedor y sala bajo las pérgolas, parrilla, camastros, jardineras y guirnaldas de luz), jardín con bancas, lajas, arbustos y bolardos, y contexto de calle en el AR (acera, cordón, calles y autos estacionados).
 
 **Rev. L (04/12/2026):** planta baja con un quinto apartamento (apto. C, 1 dormitorio y 39 m², con entrada propia por el pasaje y patio con seto) y 5 estacionamientos (uno compacto, con 2 motos y 3 bicicletas colgadas); 5 bodegas, cuarto de basura y cuarto de bombas en el ala poniente, cisterna bajo el jardín poniente y centro de medición de 6 medidores en la fachada oriente; baños del apto. A más anchos. El visor suma el recorrido «Apto. C (PB)» y corrige las hojas de las puertas de planta baja, que quedaban 0.53 m sobre el piso.
+
+**Rev. M (13/12/2026):** el lote pasa a ser la parcela catastral 0608U180097 del CNR (262.6 m², 9 % menor que el lote del anteproyecto; lindero referencial, a confirmar con topografía). El edificio conserva su tamaño y pierde los retiros: muro norte en colindancia, fachada sur en el lindero en sus extremos, cara poniente quebrada y ochave mayor en la esquina, por donde ahora entra el apto. C. El centro de medición pasa a la fachada oriente y el colector de aguas negras corre bajo el piso del estacionamiento.
 
 Los archivos están en `public/ar/` y `public/apartamentos/`; Vite los copia tal cual a `dist/`, así que no cambian el build del visor de las casas.
 

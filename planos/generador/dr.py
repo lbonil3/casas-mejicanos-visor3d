@@ -19,8 +19,8 @@ K = 1000 / 25.4                    # pulgadas por metro a escala 1:1
 PW, PH = 17.0, 11.0
 PROJ = "EDIFICIO DE 5 APARTAMENTOS — MEJICANOS, SAN SALVADOR"
 OWNER = "Propietario: Luis Bonilla"
-DATE = "04/12/2026"
-REV = "Rev. L — apartamento C en planta baja y 5 estacionamientos"
+DATE = "13/12/2026"
+REV = "Rev. M — lote según parcela catastral 0608U180097 (262.6 m²)"
 SHEETS = []                        # (code, title, scale, fn)
 INDEX = {}
 
@@ -28,7 +28,7 @@ INDEX = {}
 REVS = [("A", "30/11/26", "Anteproyecto inicial"), ("B", "01/12/26", "Rediseño: escalera abierta"), ("C", "01/12/26", "QA/QC del anteproyecto"),
         ("D", "01/12/26", "Azotea y columnas 0.40"), ("E", "01/12/26", "Ampliación oriente, retiro 1.00"), ("F", "01/12/26", "Estructura s/ análisis sísmico"),
         ("G", "01/12/26", "Columnas 0.40 × 0.55, acabados"), ("H", "01/12/26", "Detalles estructurales, OPAMSS"), ("I", "01/12/26", "Presentación y complementos"), ("J", "02/12/26", "Coordinación, detalles y fases de obra"),
-        ("K", "02/12/26", "Mobiliario y artefactos detallados"), ("L", "04/12/26", "Apto. C en PB, 5 cajones, baños A")]
+        ("K", "02/12/26", "Mobiliario y artefactos detallados"), ("L", "04/12/26", "Apto. C en PB, 5 cajones, baños A"), ("M", "13/12/26", "Lote catastral 262.6 m², sin retiros")]
 
 # plano llave: ('lvl', 'PB'|'N1'|'N2'|'T'|'AZ') · ('fac', 'SENW') · ('cut', [(eje, valor, letra)]) · ('area', nombre) · ('lines', 'L'|'T')
 KEYMAP = {"A-02": ("lvl", "PB"), "A-03": ("lvl", "N1"), "A-04": ("lvl", "N2"), "A-05": ("lvl", "PB"), "A-06": ("lvl", "T"), "A-07": ("lvl", "AZ"),
@@ -121,7 +121,7 @@ def page(code, title, scale="Indicada"):
     for x in xs[1:-1]: fr.plot([x, x], [y0, y0 + h], color=INK, lw=0.45)
     brand_mark(fr, 0.47, 0.49, 0.62)
     fr.text(1.36, 1.10, PROJ, fontsize=8.6, fontweight="bold", va="center", color=INK); fr.text(1.36, 0.91, OWNER, fontsize=6.8, va="center", color="#333")
-    fr.text(1.36, 0.745, "Lote 288.6 m² · 5 apartamentos (4 de 2 dormitorios y 1 de 1 dormitorio) · PB con 5 estacionamientos + 2 niveles", fontsize=5.9, va="center", color="#333")
+    fr.text(1.36, 0.745, "Lote 262.6 m² · 5 apartamentos (4 de 2 dormitorios y 1 de 1 dormitorio) · PB con 5 estacionamientos + 2 niveles", fontsize=5.9, va="center", color="#333")
     fr.plot([1.36, 5.16], [0.635, 0.635], color="#cfcfcf", lw=0.35)
     fr.text(1.36, 0.485, "ANTEPROYECTO — no apto para construcción sin revisión, cálculo y firma de\narquitecto e ingenieros responsables, y sin aprobación de OPAMSS.", fontsize=5.5, color=ACCENT, va="center", linespacing=1.15)
     _cap(fr, 5.45, 1.16, "CONTENIDO")
@@ -131,10 +131,10 @@ def page(code, title, scale="Indicada"):
     # cuadro de revisiones (dos columnas) y fecha
     _cap(fr, 10.7, 1.16, "REVISIONES"); fr.text(14.38, 1.16, f"FECHA  {DATE}", fontsize=5.4, color="#333", ha="right", va="center", fontweight="medium")
     for k, (r, f, t) in enumerate(REVS):
-        col, row = divmod(k, 6)
-        x = 10.7 + col * 1.92; y = 0.99 - row * 0.118
+        col, row = divmod(k, 7)
+        x = 10.7 + col * 1.92; y = 1.00 - row * 0.102
         cur = (k == len(REVS) - 1)
-        if cur: fr.add_patch(Rectangle((x - 0.04, y - 0.052), 1.84, 0.104, fc="#f6e7e5", ec="none"))
+        if cur: fr.add_patch(Rectangle((x - 0.04, y - 0.046), 1.84, 0.092, fc="#f6e7e5", ec="none"))
         fr.text(x, y, r, fontsize=4.9, fontweight="bold", va="center", color=ACCENT if cur else INK)
         fr.text(x + 0.13, y, f"{f} · {t}", fontsize=4.6, va="center", color=INK if cur else "#444", fontweight="semibold" if cur else "normal")
     fr.plot([12.58, 12.58], [0.36, 1.06], color="#cfcfcf", lw=0.35)

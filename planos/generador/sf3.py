@@ -14,7 +14,7 @@ class Scene:
     def __init__(self): self.it = []; self.pits = False; self.fence = True
     def add(self, g, z0, z1, new=False, col=OLD, a=1.0): self.it.append((g, z0, z1, ACC if new else col, a))
     def site(self, new=False):
-        self.add(LineString([(0.0, 0.0), (26.11, 0.0), (28.08, 8.72)]).buffer(0.06, cap_style=2), 0.0, 2.2, new, FENCE); self.add(box(15.15, 7.85, 16.95, 10.65), 0.0, 2.5, new, "#aab4be")
+        self.add(LineString(m.STREET_PTS).buffer(0.06, cap_style=2), 0.0, 2.2, new, FENCE); self.add(box(15.15, 7.85, 16.95, 10.65), 0.0, 2.5, new, "#aab4be")
     def niveletas(self, new=False):
         for xg in m.GX.values():
             for y in (0.45, m.yn(xg) - 0.45): self.add(box(xg - 0.07, y - 0.07, xg + 0.07, y + 0.07), 0.0, 0.6, new, WOODC)

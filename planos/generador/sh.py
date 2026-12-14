@@ -41,7 +41,7 @@ def H01(pdf):
         "2. Agua potable: acometida ANDA Ø 3/4\" a medidor general en franja frontal; llenado de cisterna con válvula de flotador; bypass con válvula de retención para suministro directo durante mantenimiento.",
         "3. Sistema hidroneumático: 2 bombas centrífugas 2 HP 240 V en operación alternada + tanque precargado 80 gal, presostato 40/60 psi (≥ 14 m de presión residual en N2 al arrancar; verificar curva de la bomba ≈ 45 m a caudal mínimo), tablero de control con alternador y protección por bajo nivel (electronivel en cisterna).",
         "4. Tubería de agua fría PVC SDR-13.5 (315 psi) para Ø ≤ 1\" y SDR-17 para Ø ≥ 1¼\"; agua caliente CPVC. Submedidores por apartamento en ducto DH de cada nivel (el del apto. C, en planta baja). Llave de paso general por apartamento y por baño.",
-        "5. Aguas negras: PVC sanitario ASTM D-3034 / D-2665; bajantes BAN Ø 4\" (Ø 3\" en cocinas); colectores Ø 4\" con pendiente 1.5 % mínimo; cajas de registro 0.60 × 0.60 con tapadera hermética (de tráfico en estacionamientos y franja frontal).",
+        "5. Aguas negras: PVC sanitario ASTM D-3034 / D-2665; bajantes BAN Ø 4\" (Ø 3\" en cocinas); colectores Ø 4\" con pendiente 1.5 % mínimo; cajas de registro 0.60 × 0.60 con tapadera hermética (de tráfico en estacionamientos).",
         "6. Ventilación sanitaria: cada bajante se prolonga como VTR Ø 2\" a 2.10 m sobre la azotea transitable; sifones en todos los artefactos; coladeras de piso con trampa.",
         "7. Aguas lluvias: canal interior y 4 bajantes BALL Ø 4\" en pilastras con descarga a cordón-cuneta; patio con tragantes y tubería Ø 4\" bajo el vestíbulo hacia la calle. Sistema separado del sanitario.",
         "8. Prueba hidrostática de agua potable a 150 psi durante 2 h; prueba de estanqueidad de drenajes llenando hasta 3 m de columna durante 15 min. Desinfección con cloro (50 mg/L, 24 h) antes de habitar.",
@@ -103,9 +103,9 @@ def H_plan(pdf, code, title, level, kind):
             for k, (x, y) in mep.CR.items(): txt(ax, x + 0.62, y - 0.30, f"fondo {inv[k]:+.2f}".replace("-", "−"), fs=3.4, color=ANC)
             for k, (x, y) in mep.BAN_PB.items(): ax.add_patch(Circle((x, y), 0.10, fc=ANC, ec="k", lw=0.4, zorder=12)); txt(ax, x + {"BAN-6": 0.5, "BAN-4": -0.48}.get(k, 0.45), y + {"BAN-6": -0.28, "BAN-4": 0.22}.get(k, 0.25), k, fs=3.8, color=ANC, bold=True)
             for (x, y) in mep.FD_PB: ax.add_patch(Circle((x, y), 0.08, fc="white", ec=ANC, lw=0.7, zorder=12))
-            txt(ax, 6.5, 0.20, "Ø 4\" PVC, baja con el pasaje (≥ 1.5 %)", fs=3.8, color=ANC, bg="white"); txt(ax, 19.3, 0.20, "Ø 4\" PVC, baja con el pasaje (≥ 1.5 %)", fs=3.8, color=ANC, bg="white")
-            arrow(ax, (17.4, 0.72), (18.6, 0.72), lw=0.6, c=ANC); arrow(ax, (5.2, 0.72), (6.4, 0.72), lw=0.6, c=ANC)
-            txt(ax, 26.2, -0.85, "acometida Ø 6\" a colector ANDA\n(esquina oriente; verificar)", fs=3.8, color=ANC)
+            txt(ax, 6.5, 2.12, "Ø 4\" PVC bajo el piso (≥ 1.5 %)", fs=3.8, color=ANC, bg="white"); txt(ax, 18.2, 2.12, "Ø 4\" PVC bajo el piso (≥ 1.5 %)", fs=3.8, color=ANC, bg="white")
+            arrow(ax, (17.4, 1.52), (18.6, 1.52), lw=0.6, c=ANC); arrow(ax, (5.2, 1.52), (6.4, 1.52), lw=0.6, c=ANC)
+            txt(ax, 28.25, 4.7, "acometida Ø 6\"\na la avenida\n(verificar)", fs=3.6, color=ANC)
         else:
             for pth in mep.AN_T: pipe(ax, pth, ANC, 1.0)
             for k, (x, y) in mep.BAN.items():
@@ -133,16 +133,16 @@ H_NOTES = {
              "3. AC desde calentador instantáneo eléctrico de 18 kW en C.S. (entrada AF Ø 1/2\" con llave y filtro; caudal mínimo de encendido ≈ 2 L/min). Llave de paso por baño y en cocina.",
              "4. Salidas: lavamanos 0.55, inodoro 0.20, ducha 1.10 / 2.00, fregadero 0.55, torre lavadora-secadora en C.S. 1.10 (caja de lavadora empotrada con llaves y desagüe Ø 2\")."],
     "H-05": ["NOTAS — AGUAS NEGRAS PB", "1. Colectores Ø 4\" al 1.5 % mín.; fondos de caja referidos a NPT ±0.00; verificar cota del colector público.",
-             "2. Cajas 0.60 × 0.60 con media caña y tapadera hermética (de tráfico en estacionamiento y franja frontal).",
+             "2. Cajas 0.60 × 0.60 con media caña y tapadera hermética (de tráfico en el estacionamiento).",
              "3. BAN con forro de bloque en estacionamiento y bodega; registro de limpieza en la base. BAN-5 y BAN-6 se desvían bajo la losa de N1 (junto a la columna B1 y al baño del apto. C). CR-1 queda al fondo del cajón E-1 (no dentro de una bodega). CR-F y acometida Ø 6\" según ANDA.",
-             "4. Rev. L: el colector frontal corre de poniente a oriente con la pendiente del pasaje (≈ 5 %), a unos 0.60 m bajo la franja frontal; la acometida sale en la esquina oriente, el punto más bajo. Los artefactos del apto. C descargan bajo su piso al tramo de BAN-4 (sin cajas dentro del apartamento). Verificar ubicación y profundidad del colector público con ANDA."],
+             "4. Rev. M: el colector corre de poniente a oriente dentro del edificio, a unos 0.60 m bajo el piso del estacionamiento (la fachada sur toca el lindero en sus extremos y no deja lugar afuera). Cruza bajo el piso del apto. C y la acometida sale por el retiro oriente a la Av. Santiago. Los artefactos del apto. C descargan bajo su piso al tramo de BAN-4 (sin cajas dentro del apartamento). Verificar ubicación y profundidad del colector público con ANDA."],
     "H-06": ["NOTAS — AGUAS NEGRAS TÍPICA", "1. Derivaciones bajo losa, en el cielo del nivel inferior (en N1, expuestas en estacionamiento y bodega).",
              "2. Inodoro Ø 4\", ducha/coladera Ø 2\", lavamanos Ø 1½\", fregadero y lavadora Ø 2\"; pendiente 2 %. Lavadora y secadora de condensación descargan a BAN-5 / BAN-6 (Ø 3\", con VTR) en el C.S.",
              "3. Cada bajante sigue como VTR Ø 2\"; ventilación individual Ø 1½\" en inodoros a más de 1.80 m del bajante."],
     "H-07": ["NOTAS — AGUAS LLUVIAS", "1. Azotea: pendiente 1.5 % a 4 tragantes con rejilla y bajantes BALL Ø 4\" PVC dentro de pilastras, con descarga a cordón-cuneta (A-25).",
              "2. Patio: tragantes de 0.40 × 0.40 con rejilla, tubería Ø 4\" PVC con pendiente 1 % bajo el vestíbulo hasta la calle.",
              "3. Escalera abierta: sin cubierta; el agua de los descansos escurre al jardín. Grifo de riego en la azotea.",
-             "4. Franja norte (0.60 m) con grava y dren francés hacia el patio; retiro oriente con jardín y pendiente hacia Av. Santiago.",
+             "4. Rev. M: el muro norte queda en colindancia (junta de 5 cm con sello y botaguas); retiro oriente con jardín y pendiente hacia Av. Santiago.",
              "5. El piso de E-1, E-2 y E-3 queda hasta 0.11 m bajo la acera (la calle sube al poniente): canaleta de concreto 0.20 × 0.15 con rejilla galvanizada en cada acceso, Ø 3\" PVC a cordón-cuneta. Rev. L: el tragante norponiente del patio pasa al andador para no cruzar sobre la cisterna."],
 }
 

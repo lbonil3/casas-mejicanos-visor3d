@@ -1,16 +1,20 @@
-# Planos del edificio de 5 apartamentos — Rev. L
+# Planos del edificio de 5 apartamentos — Rev. M
 
 Fuentes del juego de planos (anteproyecto) del edificio de apartamentos en Mejicanos, San Salvador, y los archivos que se generan con ellas.
 
 > **Anteproyecto.** No apto para construcción sin revisión, cálculo y firma de arquitecto e ingenieros responsables, ni sin aprobación de OPAMSS.
 
+## Lote (Rev. M)
+
+Desde la Rev. M el lote es la **parcela catastral 0608U180097** del CNR (sector U18 de Mejicanos, 262.6 m²), tomada de la capa de planimetría del [geovisor de OPAMSS](https://geovisor.opamss.org.sv/server/rest/services/Geo_OPAMSS_Planimetria/MapServer) (capa 8) y llevada a las coordenadas del modelo en `generador/m.py`. Es un lindero referencial, 9 % menor que el lote del anteproyecto (288.5 m²): hay que confirmarlo con la ubicación catastral del CNR y un levantamiento topográfico. El edificio conserva su tamaño y pierde los retiros: muro norte en colindancia, fachada sur en el lindero en sus extremos y ochave mayor en la esquina.
+
 ## Qué hay aquí
 
 | Archivo | Qué es |
 |---|---|
-| `Planos_Edificio_5_Apartamentos_RevL_11x17.pdf` | Juego completo, 125 hojas en tabloide (11 × 17 in) |
-| `Planos_Edificio_5_Apartamentos_RevL_OPAMSS_22x40.pdf` | El mismo juego en formato OPAMSS (22 × 40 in) |
-| `Presupuesto_Apartamentos_Mejicanos_RevL.xlsx` | Excel de costos: resumen, supuestos, presupuesto por partida y planilla de acero |
+| `Planos_Edificio_5_Apartamentos_RevM_11x17.pdf` | Juego completo, 125 hojas en tabloide (11 × 17 in) |
+| `Planos_Edificio_5_Apartamentos_RevM_OPAMSS_22x40.pdf` | El mismo juego en formato OPAMSS (22 × 40 in) |
+| `Presupuesto_Apartamentos_Mejicanos_RevM.xlsx` | Excel de costos: resumen, supuestos, presupuesto por partida y planilla de acero |
 | `generador/` | Scripts de Python que dibujan los planos y arman el Excel |
 
 **No hay DXF de los apartamentos.** Estos planos se dibujan directo a PDF con matplotlib; nunca pasaron por CAD. El único DXF del repositorio es el de las casas mínimas (`dxf/Planos_Casas_Minimas_rev4j.dxf`), que es un proyecto anterior.

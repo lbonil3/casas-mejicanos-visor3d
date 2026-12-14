@@ -277,7 +277,7 @@ HARDWARE = [["Puerta", "Bisagras", "Cerradura / chapa", "Cierre y tope", "Otros"
             ["P-3 dormitorio", "3 de 3½ × 3½\" inox.", "Pomo con llave", "Tope de pared", "—"],
             ["P-4 baño", "3 de 3½ × 3½\" inox.", "Pomo de baño con seguro y liberación exterior", "Tope de pared", "Rejilla inferior 2 cm"],
             ["P-5, P-7, P-8 y P-11 servicios", "3 de soldar por hoja", "Cerradura de sobreponer o porta-candado", "Cierrapuertas en P-8", "Celosía en P-5, P-7 y P-11"],
-            ["P-9 apto. C (al pasaje)", "3 de seguridad con pasador fijo", "Cerradura multipunto, llave fuera y mariposa dentro", "Tope de piso; botaguas y sello inferior", "Mirilla 200°, número y timbre"],
+            ["P-9 apto. C (ochave)", "3 de seguridad con pasador fijo", "Cerradura multipunto, llave fuera y mariposa dentro", "Tope de piso; botaguas y sello inferior", "Mirilla 200°, número y timbre"],
             ["P-10 apto. C (al jardín)", "3 de aluminio reforzadas", "Cerradura de embutir con llave + pasador", "Tope de piso", "Reja abatible con candado; película esmerilada"],
             ["Ventanas corredizas", "—", "Cierre de seguridad tipo media luna", "Topes de hoja", "Felpas y rodos con rodamiento"],
             ["Ventanas proyectables", "Brazos de fricción inox.", "Manija con seguro", "—", "Malla antiinsectos en V-9"]]

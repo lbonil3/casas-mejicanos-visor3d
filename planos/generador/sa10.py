@@ -195,7 +195,7 @@ def T02(pdf):
     for k, y in m.GY.items(): line(ax, [(-1.3, y), (28.3, y)], c=BLU, lw=0.35, ls=(0, (8, 2, 1, 2)), z=3); ax.add_patch(Circle((-1.55, y), 0.26, fc="white", ec=BLU, lw=0.6, zorder=8)); txt(ax, -1.55, y, k, fs=4.6, color=BLU)
     for c in C:
         rect(ax, c["x"] - 0.20, c["y"] - 0.275, c["x"] + 0.20, c["y"] + 0.275, fc="#444", ec="k", lw=0.3, z=6); txt(ax, c["x"] + 0.30, c["y"] + 0.42, c["id"], fs=3.6, ha="left", z=9)
-    for i, p in enumerate(m.LOT): ax.add_patch(Circle(p, 0.22, fc="white", ec=RED, lw=0.8, zorder=9)); txt(ax, p[0], p[1], f"V{i + 1}", fs=4.0, color=RED, bold=True, z=10)
+    for i, p in enumerate(m.LOT_MAIN): ax.add_patch(Circle(p, 0.22, fc="white", ec=RED, lw=0.8, zorder=9)); txt(ax, p[0], p[1], f"V{i + 1}", fs=4.0, color=RED, bold=True, z=10)
     xs = [0.0] + sorted(m.GX.values()); xs = [0.0] + sorted(set(round(c["x"], 2) for c in C if abs(c["y"] - m.GY["A"]) < 0.01))
     for a, b in zip(xs[:-1], xs[1:]): dim(ax, (a, -0.95), (b, -0.95), 0.0, f"{b - a:.2f}", fs=3.8)
     dim(ax, (-0.75, 0.0), (-0.75, m.GY["A"]), 0.0, f"{m.GY['A']:.2f}", fs=3.8, ext=False); dim(ax, (-0.75, m.GY["A"]), (-0.75, m.GY["B"]), 0.0, f"{m.GY['B'] - m.GY['A']:.2f}", fs=3.8, ext=False)

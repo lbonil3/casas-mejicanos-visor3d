@@ -37,14 +37,12 @@ def lot_side_labels(ax):
 def draw_lot(ax, fade=False):
     lp = m.LOT + [m.LOT[0]]
     line(ax, lp, c="#333" if not fade else "#999", lw=0.6, ls=(0, (10, 3, 2, 3)), z=2)
-    txt(ax, 26.95, 1.15, "LINDERO", fs=4.0, rot=77.3, color="#555")
+    txt(ax, 27.75, 6.2, "LINDERO", fs=4.0, rot=71.2, color="#555")
 
 def tapias(ax, fade=False):
     """Tapias de bloque 0.15 en colindancias poniente y norte (PB)."""
     c = "#8a8a8a" if not fade else "#d0d0d0"
-    w = Polygon([(0.0, 0.0), (2.95, 13.36), (28.08, 8.72)])
-    lw_ = LineString([(0.0, 0.0), (2.95, 13.36), (28.08, 8.72)]).buffer(0.075, cap_style=2, join_style=2)
-    g = lw_.intersection(m.LOTP).difference(m.FLOOR.buffer(0.02))
+    g = m.tapia_poly()          # Rev. M: solo donde el edificio no ocupa el lindero
     shp(ax, g, fc=c, ec="none", z=3)
 
 # ------------------------------------------------------------------ muros, columnas, vanos
@@ -518,11 +516,11 @@ def dims_interior(ax, level, fs=4.2):
         for a_, b_ in ((m.wx(9.48), 3.89), (4.01, 5.19), (5.31, 6.49), (6.61, 7.95)): dim(ax, (a_, 9.48), (b_, 9.48), 0, fs=3.6, ext=False)
         chainy(ax, [6.81, round(m.nface(22.37), 2)], 22.37, fs=3.6)          # Rev. L: apto. C
         chainx(ax, [18.05, 21.64, 21.76, 22.99, 23.11, round(m.xe_in(8.05), 2)], 8.05, fs=3.4)
-        chainy(ax, [1.15, 6.69], 23.35, fs=3.6); chainx(ax, [21.78, round(m.xe_in(4.05), 2)], 4.05, fs=3.6)
+        chainy(ax, [1.99, 6.69], 23.35, fs=3.6); chainx(ax, [21.78, round(m.xe_in(4.05), 2)], 4.05, fs=3.6)
     else:
         chainx(ax, [m.wx(3.0), 3.89, 4.01, 11.49, 11.61, 14.39, 14.51, 21.64, 21.76, round(m.xe_in(4.95), 2)], 4.95, fs=3.8)
         chainy(ax, [1.15, 5.34, 5.46, 6.69, 6.81, 8.89], 3.75, fs=3.6)
-        chainy(ax, [m.OCH_B[1], 5.34, 5.46, 6.45], 23.95, fs=3.6)
+        chainy(ax, [round(m.OCH_B[1], 2), 5.34, 5.46, 6.45], 25.45, fs=3.6)
         chainy(ax, [6.81, m.nface(19.4)], 19.4, fs=fs)
         chainy(ax, [6.81, m.nface(6.0)], 6.95, fs=fs)
         chainx(ax, [4.01, 7.95], 11.2, fs=fs)
@@ -533,9 +531,9 @@ def dims_interior(ax, level, fs=4.2):
 
 def pb_front(ax, fade=False):
     c = "#999" if fade else "#333"
-    strip = Polygon([(m.xl(0.0), 0.0), (26.11, 0.0), (26.11 + 1.97 * 1.0 / 8.72, 1.0), (m.xl(1.0), 1.0)]).difference(m.FLOOR.buffer(0.0))
+    strip = m.front_strip().difference(m.FLOOR.buffer(0.0))
     if not fade: shp(ax, strip, fc="#f5f5f5", ec="none", z=0.5)
-    for x0, x1 in ((0.69, 3.80), (4.10, 7.80), (8.10, 11.40), (14.60, 17.90), (18.20, 21.55)):
+    for x0, x1 in ((1.40, 3.80), (4.10, 7.80), (8.10, 11.40), (14.60, 17.90), (18.20, 21.55)):
         line(ax, [(x0, -0.30), (x0 - 0.35, -0.52)], c=c, lw=0.3, z=3); line(ax, [(x1, -0.30), (x1 + 0.35, -0.52)], c=c, lw=0.3, z=3)
         if not fade:
             arrow(ax, ((x0 + x1) / 2, -0.95), ((x0 + x1) / 2, 0.55), lw=0.4, c="#666", hw=0.10)
@@ -545,16 +543,15 @@ def pb_front(ax, fade=False):
         txt(ax, 13.0, 0.25, "N° —", fs=3.2, color="#555")
         txt(ax, 2.25, 0.25, "franja de concreto escobillado, pend. ≤ 10 % hacia la calle", fs=3.4, color="#555", ha="left")
     # Rev. L: centro de medición en la fachada oriente (Av. Santiago), medidor ANDA junto al eje 3 y gradas de la puerta del apto. C
-    p0 = (m.CM_N[0], m.yb(m.CM_N[0])); p1 = (m.CM_N[1], m.yb(m.CM_N[1]))
+    p0, p1, _nc = m.cm_pts()
     g = LineString([p0, p1]).buffer(0.09, cap_style=2).difference(m.FLOOR)
     shp(ax, g, fc="#333" if not fade else "#bbb", ec="k", lw=0.3, z=8)
-    if not fade: leader(ax, ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + 0.09), (25.3, 9.75), "Centro de medición\n(5 + 1 medidores)", fs=3.6)
+    if not fade: leader(ax, ((p0[0] + p1[0]) / 2 + 0.09, (p0[1] + p1[1]) / 2), (25.3, 9.85), "Centro de medición\n(5 + 1 medidores)", fs=3.6)
     x0_, y0_, x1_, y1_ = m.ANDA_BOX
     rect(ax, x0_, y0_, x1_, y1_, fc="white", ec=c, lw=0.4, z=8); txt(ax, (x0_ + x1_) / 2, (y0_ + y1_) / 2, "ANDA", fs=3.0, color=c)
-    o9 = next(o for o in m.openings("PB") if o["tag"] == "P-9"); n9 = m.N_GRADAS_C - 1
-    rect(ax, o9["a"] - 0.05, 1.0 - 0.30 * n9, o9["b"] + 0.05, 1.0, fc="white" if not fade else "none", ec=c, lw=0.35, z=3)
-    for k in range(1, n9): line(ax, [(o9["a"] - 0.05, 1.0 - 0.30 * k), (o9["b"] + 0.05, 1.0 - 0.30 * k)], c=c, lw=0.3, z=3.1)
-    if not fade: txt(ax, (o9["a"] + o9["b"]) / 2, 1.0 - 0.30 * n9 - 0.14, f"{m.N_GRADAS_C} gradas", fs=3.2, color="#555")
+    for gp, _z in m.gradas_c(): shp(ax, gp, fc="white" if not fade else "none", ec=c, lw=0.35, z=3)          # Rev. M: gradas de P-9 frente al ochave
+    if not fade:
+        _g0 = m.gradas_c()[0][0].centroid; txt(ax, _g0.x + 0.75, _g0.y - 0.55, f"{m.N_GRADAS_C} gradas", fs=3.2, color="#555")
 
 # ------------------------------------------------------------------ plano compuesto
 def floor_finish(ax, level):

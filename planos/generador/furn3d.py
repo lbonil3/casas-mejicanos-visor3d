@@ -515,6 +515,8 @@ def kitchen(E, f, rooms, skip):
             s0, s1 = k * w + 0.004, (k + 1) * w - 0.004
             cxm, cym = a[0] + ux * (s0 + s1) / 2, a[1] + uy * (s0 + s1) / 2
             if any(x0 - 0.02 <= cxm <= x1 + 0.02 and y0 - 0.02 <= cym <= y1 + 0.02 for (x0, y0, x1, y1) in skip): continue
+            sx = 1 if ux * -ny + uy * nx > 0 else -1                        # dic-2026: puerta de dibujo (marco, tablero, gaveta y jaladera)
+            E.kit("cabdoor", cxm, cym, s1 - s0, 0.02, (nx, ny), y0=0.11, y1=0.84, hand=(1 if k % 2 == 0 else -1) * sx, drawer=True); continue
             p0 = (a[0] + ux * s0, a[1] + uy * s0); p1 = (a[0] + ux * s1 + nx * 0.018, a[1] + uy * s1 + ny * 0.018)
             E.box(p0[0], p0[1], 0.11, p1[0], p1[1], 0.84, "woodLight")
             hs = s1 - 0.06 if k % 2 == 0 else s0 + 0.06
@@ -538,6 +540,8 @@ def upper(E, f, rooms):
         n = max(1, round(L / 0.45)); w = L / n
         for k in range(n):
             s0, s1 = k * w + 0.004, (k + 1) * w - 0.004
+            sx = 1 if ux * -ny + uy * nx > 0 else -1
+            E.kit("cabdoor", a[0] + ux * (s0 + s1) / 2, a[1] + uy * (s0 + s1) / 2, s1 - s0, 0.02, (nx, ny), y0=1.51, y1=2.19, hand=(1 if k % 2 == 0 else -1) * sx, upper=True); continue
             p0 = (a[0] + ux * s0, a[1] + uy * s0); p1 = (a[0] + ux * s1 + nx * 0.018, a[1] + uy * s1 + ny * 0.018)
             E.box(p0[0], p0[1], 1.51, p1[0], p1[1], 2.19, "woodLight")
             hs = s1 - 0.05 if k % 2 == 0 else s0 + 0.05

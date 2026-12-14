@@ -185,20 +185,19 @@ def structure(level):
                 polyz("pb", pts, min(GROUND, min(z for *_, z in pts) - 0.15), "concrete", u=f"slab:PB:{100 + kk}", k="slab", lv="PB")
         # franja de acceso (retiro frontal y oriente) entre la acera con pendiente y los pisos
         xs = [m.xl(0.0) + 0.0] + [x for x in range(1, 22)] + [21.70]
-        xs = sorted(set([0.0] + [float(x) for x in range(1, 22)] + [11.55, 14.45, 21.70]))
+        xs = sorted(set([0.6] + [float(x) for x in range(1, 22)] + [11.55, 14.45, 21.70]))
         zin = m.zin
         for x0_, x1_ in zip(xs[:-1], xs[1:]):
-            xb0 = max(x0_, m.xl(1.0))
+            xb0 = max(x0_, m.XW_SW - 0.2)
             polyz("pb", [(x0_, 0.0, m.acera(x0_)), (x1_, 0.0, m.acera(x1_)), (x1_, 1.0, zin(x1_ - 1e-6)), (xb0, 1.0, zin(xb0 + 1e-6))], -1.0, "sidewalk", u=f"site:front:{len([1 for it in OUT['pb'] if str(it.get('u', '')).startswith('site:front:')])}", k="site")
         ZS, ZA = m.Z_EXT_C, m.acera(26.11)          # Rev. L: terreno exterior junto al apto. C (−0.45)
         T_ = lambda x_, y_: m.terrain(x_, y_) + 0.03          # Rev. K: la acera de la Av. Santiago sube 3 % al norte
-        polyz("pb", [(21.70, 0.0, m.acera(21.70)), (26.11, 0.0, m.acera(26.11)), (m.xle(1.0), 1.0, T_(m.xle(1.0), 1.0)), (21.70, 1.0, ZS)], -1.0, "sidewalk", u=f"site:front:{len([1 for it in OUT['pb'] if str(it.get('u', '')).startswith('site:front:')])}", k="site")
-        GC = m.GRADAS_C                                                 # Rev. L: 3 gradas de la puerta P-9 (2 huellas en el retiro + umbral)
-        for (ya, yb_, zt_) in zip(GC["y"][:-1], GC["y"][1:], GC["z"][1:]):
-            bx("pb", GC["x0"], ya, -0.90, GC["x1"], yb_ + (0.02 if yb_ >= 1.0 else 0.0), zt_, "concrete", u=f"site:front:{len([1 for it in OUT['pb'] if str(it.get('u', '')).startswith('site:front:')])}", k="site")
-        och = [(m.xle(1.0), 1.0, T_(m.xle(1.0), 1.0)), (m.xle(m.OCH_B[1]), m.OCH_B[1], T_(m.xle(m.OCH_B[1]), m.OCH_B[1])), m.OCH_B + (ZS,), m.OCH_A + (ZS,)]
+        polyz("pb", [(21.70, 0.0, m.acera(21.70)), (26.11, 0.0, m.acera(26.11)), (m.xac(1.0), 1.0, T_(m.xac(1.0), 1.0)), (21.70, 1.0, ZS)], -1.0, "sidewalk", u=f"site:front:{len([1 for it in OUT['pb'] if str(it.get('u', '')).startswith('site:front:')])}", k="site")
+        for gp_, zt_ in m.gradas_c():                                   # Rev. M: gradas de la puerta P-9 frente al ochave
+            polyz("pb", [(x_, y_, zt_) for x_, y_ in list(gp_.exterior.coords)[:-1]], -0.90, "concrete", u=f"site:front:{len([1 for it in OUT['pb'] if str(it.get('u', '')).startswith('site:front:')])}", k="site")
+        och = [(m.xac(1.0), 1.0, T_(m.xac(1.0), 1.0)), (m.xac(m.OCH_B[1]), m.OCH_B[1], T_(m.xac(m.OCH_B[1]), m.OCH_B[1])), m.OCH_B + (ZS,), m.OCH_A + (ZS,)]
         polyz("pb", och, -1.0, "sidewalk", u=f"site:front:{len([1 for it in OUT['pb'] if str(it.get('u', '')).startswith('site:front:')])}", k="site")
-        polyz("pb", [(m.xle(m.OCH_B[1]), m.OCH_B[1], T_(m.xle(m.OCH_B[1]), m.OCH_B[1])), (m.xle(8.72), 8.72, T_(m.xle(8.72), 8.72)), (m.NE[0], m.NE[1], max(ZS, T_(*m.NE) + 0.02)), m.OCH_B + (ZS,)], -1.0, "sidewalk", u=f"site:front:{len([1 for it in OUT['pb'] if str(it.get('u', '')).startswith('site:front:')])}", k="site")
+        polyz("pb", [(m.xac(m.OCH_B[1]), m.OCH_B[1], T_(m.xac(m.OCH_B[1]), m.OCH_B[1])), (m.xac(8.72), 8.72, T_(m.xac(8.72), 8.72)), (m.NE[0], m.NE[1], max(ZS, T_(*m.NE) + 0.02)), m.OCH_B + (ZS,)], -1.0, "sidewalk", u=f"site:front:{len([1 for it in OUT['pb'] if str(it.get('u', '')).startswith('site:front:')])}", k="site")
         for i, (a, b, pa, pb_) in enumerate(m.beam_lines()):
             seg("pb", pa, pb_, 0.25, 2.55, 2.75, "concrete", u=f"b:{i}", k="beam", lv="PB")
     zs = {"PB": 3.0, "N1": 6.0, "N2": 9.0}.get(level)
@@ -456,14 +455,14 @@ def wall_items(level, g):
         put("outlet", x, y, round(h + 0.06, 3), type=t)
     for (x, y) in mep.INTERCOM[key]: put("intercom", x, y, 1.45)
     for (tag, x, y) in mep.PANELS[key]:
-        if tag != "CM": put("panel", x, y, 1.55)                       # el centro de medición va en la pared norte (sitio)
+        if tag != "CM": put("panel", x, y, 1.55)                       # el centro de medición va en la fachada oriente (sitio)
 
 # ------------------------------------------------------------------ sitio
 GARDEN = m.PATIO.difference(m.stair_poly()).difference(box(m.PATIO_X0, 6.75, m.PATIO_X1, 7.60)).difference(box(11.0, 6.75, 15.0, 12.0))
 TREES = [(x, y, 3.2) for (x, y, r) in m.TREES_PLAN]          # Rev. L: un árbol pequeño al poniente (el oriente es el patio del apto. C)
 HEDGE_X = 15.45
 def site():
-    front = Polygon([(m.xl(0.0), 0.0), (26.11, 0.0), (26.11 + 1.97 / 8.72, 1.0), (m.xl(1.0), 1.0)]).difference(m.FLOOR)
+    front = m.front_strip().difference(m.FLOOR)
     # Rev. K: el retiro frontal lo forman las franjas de acceso con pendiente (structure("PB"))
     patio = m.PATIO.difference(m.stair_poly())
     prism("pb", GARDEN, GROUND, -0.05, "grass", acab=True, u="site:garden", k="grass")
@@ -472,7 +471,7 @@ def site():
     prism("pb", east, -1.20, -0.80, "grass", acab=True, u="site:east", k="grass")     # Rev. K: bajo la franja oriente con pendiente
     north = m.LOTP.difference(m.FLOOR).difference(m.PATIO).difference(east).difference(front).intersection(box(0, 6.0, 30, 15))
     for i, c in xstrips(north, 2.0): prism("pb", c, GROUND, -0.07, "concrete", u=f"site:north:{i}", k="site")
-    tap = LineString([(0.0, 0.0), (2.95, 13.36), (28.08, 8.72)]).buffer(0.075, cap_style=2, join_style=2).intersection(m.LOTP).difference(m.FLOOR.buffer(0.02))
+    tap = m.tapia_poly()
     prism("pb", tap, GROUND, 2.50, "ext", chunk=WALL_CHUNK, u="tapia:*", k="tapia", lv="PB")
     for i, (x, y, h) in enumerate(TREES):
         OUT["pb"].append(dict(t="kit", kind="tree", c=[x, y], z=round(m.ground_z(x, y) if hasattr(m, "ground_z") else 0.0, 3), f=[0, -1], h=h + 1.0, seed=7 + i, acab=True, u=f"tree:{i}", k="tree"))   # dic-2026: árbol de dibujo
@@ -507,9 +506,9 @@ def site():
         Eg.rbox(HEDGE_X - 0.24, min(ys_) - 0.30, -0.05, HEDGE_X + 0.24, max(ys_) + 0.30, 1.45, "leaves", r=0.12)
     for (x, y, t, c) in mep.LUM["PB"]:
         if t == "B": furn3d.draw(Eg, dict(t="bollard", a=(x, y, 0, 0)))
-    ya_, yb_ = m.CM_N                                                   # centro de medición (6 medidores) sobre la pared norte, junto a la esquina nororiente
-    xm_ = (ya_ + yb_) / 2; dl_ = (m.yb(yb_) - m.yb(ya_)) / (yb_ - ya_); nn_ = math.hypot(1, dl_)   # dic-2026: gabinete de dibujo con 6 medidores (2 filas de 3)
-    furn3d.Emit(OUT, "pb", m.ground_z(xm_, m.yb(xm_) + 0.3), dict(acab=True, u="site:meter", k="door")).kit("meters", xm_, m.yb(xm_), f=(round(-dl_ / nn_, 4), round(1 / nn_, 4)), n=3, rows=2, y=0.80)
+    c0_, c1_, cn_ = m.cm_pts()                                          # Rev. M: centro de medición (6 medidores) en la fachada oriente, bajo la V-9
+    xm_, ym_ = (c0_[0] + c1_[0]) / 2, (c0_[1] + c1_[1]) / 2
+    furn3d.Emit(OUT, "pb", m.ground_z(xm_ + 0.3, ym_), dict(acab=True, u="site:meter", k="door")).kit("meters", xm_, ym_, f=(round(cn_[0], 4), round(cn_[1], 4)), n=3, rows=2, y=0.80)
     ax0, ay0, ax1, ay1 = m.ANDA_BOX; za_ = m.ground_z((ax0 + ax1) / 2, (ay0 + ay1) / 2)
     bx("pb", ax0, ay0, za_ - 0.10, ax1, ay1, za_ + 0.03, "concrete", u="site:anda", k="door")
 
