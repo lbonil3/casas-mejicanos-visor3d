@@ -86,23 +86,25 @@ def A01(pdf):
     txt(ax, 13.0, 3.8, "EDIFICIO DE APARTAMENTOS\n3 plantas + azotea con pérgolas\nNPT PB ±0.00", fs=6.2, bold=True, bg="white")
     txt(ax, 9.7, 9.6, "JARDÍN\n−0.05", fs=5.2, color="#456"); txt(ax, 16.3, 8.8, "JARDÍN\n−0.05", fs=5.2, color="#456")
     txt(ax, 13.0, 11.0, "escalera abierta\nhasta la azotea", fs=4.6, color="#333")
-    txt(ax, m.xe(5.6) + 0.55, 5.6, "retiro 1.00\nengramado", fs=4.0, color="#456", rot=77)
     # linderos: longitudes y rumbos (respecto al norte del plano)
     P = m.LOT + [m.LOT[0]]
-    offs = [-0.75, -0.75, -0.75, -0.75]
-    for (p, q), o in zip(zip(P[:-1], P[1:]), offs):
+    for p, q in zip(P[:-1], P[1:]):          # Rev. M: solo los lados rectos de la parcela catastral (la curva de la esquina se rotula aparte)
         L_ = math.hypot(q[0] - p[0], q[1] - p[1]); az = (math.degrees(math.atan2(q[0] - p[0], q[1] - p[1])) + 360) % 360
-        dim(ax, p, q, o, f"{L_:.2f} m · azimut {az:.1f}°", fs=5.0)
-    for i, (x, y) in enumerate(m.LOT): txt(ax, x + (-0.35 if x < 10 else 0.35), y + (-0.35 if y < 5 else 0.35), f"V{i + 1}", fs=5, bold=True)
+        if L_ > 2.0: dim(ax, p, q, -0.75, f"{L_:.2f} m · azimut {az:.1f}°", fs=5.0)
+    for i, (x, y) in enumerate(m.LOT_MAIN):
+        txt(ax, x + (-0.45 if x < 10 else 0.45), y + (-0.40 if y < 5 else 0.40), f"V{i + 1}", fs=5, bold=True)
+    _cv = LineString(m.LOT[3:-1]); txt(ax, 26.6, 1.75, f"curva de la esquina\n(desarrollo {_cv.length:.2f} m)", fs=4.2, color="#555", ha="left")
     # retiros
-    dim(ax, (6.0, 0.0), (6.0, 1.0), 0.0, "1.00", fs=4.6, ext=False); dim(ax, (20.0, m.yb(20.0)), (20.0, m.yn(20.0)), 0, "0.60", fs=4.6, ext=False)
-    _p = (m.xe(4.5), 4.5); dim(ax, _p, (_p[0] - m.E_N[0] * m.RET_E, _p[1] - m.E_N[1] * m.RET_E), 0, "1.00", fs=4.6, ext=False)
-    dim(ax, (m.xl(6.0), 6.0), (m.xw(6.0), 6.0), 0, "0.10", fs=4.2, ext=False)
+    _xm = m.LOT_MID[0]; dim(ax, (_xm, m.ys(_xm)), (_xm, 1.0), 0.0, f"{1.0 - m.ys(_xm):.2f}", fs=4.6, ext=False)          # Rev. M: retiro frontal máximo (0 en los extremos)
+    txt(ax, 20.0, m.yn(20.0) + 0.45, "colindancia norte (junta de 5 cm)", fs=4.2, color="#555", rot=-10.5)
+    for _y in (4.6, 7.6):
+        _p = (m.xe(_y), _y); _d = (m.xle(_y) - m.xe(_y)) * m.E_DIR[1]; dim(ax, _p, (_p[0] - m.E_N[0] * _d, _p[1] - m.E_N[1] * _d), 0, f"{_d:.2f}", fs=4.6, ext=False)
+    dim(ax, (m.xl(11.0), 11.0), (m.xw(11.0), 11.0), 0, f"{m.xw(11.0) - m.xl(11.0):.2f}", fs=4.2, ext=False)
     dim(ax, (m.xw(1.0), 1.0), (m.xe(1.0), 1.0), -2.5, None, fs=5)
-    for x0_, x1_ in ((0.69, 3.80), (4.10, 7.80), (8.10, 11.40), (14.60, 17.90), (18.20, 21.55)): arrow(ax, ((x0_ + x1_) / 2, -0.9), ((x0_ + x1_) / 2, 0.8), lw=0.4, c="#666", hw=0.1)
+    for x0_, x1_ in ((1.45, 3.65), (4.10, 7.80), (8.10, 11.40), (14.60, 17.90), (18.20, 21.55)): arrow(ax, ((x0_ + x1_) / 2, -0.9), ((x0_ + x1_) / 2, 0.8), lw=0.4, c="#666", hw=0.1)
     arrow(ax, (13.0, -0.9), (13.0, 0.8), lw=0.6, c="#1f5fa8", hw=0.12); txt(ax, 13.0, -1.15, "acceso peatonal", fs=4.6, color="#1f5fa8")
     txt(ax, 5.95, -1.15, "accesos vehiculares (5 cajones)", fs=4.6, color="#555")
-    arrow(ax, (22.55, -0.9), (22.55, 0.8), lw=0.6, c="#1f5fa8", hw=0.12); txt(ax, 22.55, -1.15, "apto. C", fs=4.6, color="#1f5fa8")          # Rev. L: entrada propia del apto. C
+    arrow(ax, (25.75, 0.75), (25.05, 2.05), lw=0.6, c="#1f5fa8", hw=0.12); txt(ax, 26.1, 0.5, "apto. C", fs=4.6, color="#1f5fa8")          # Rev. M: entrada del apto. C por el ochave
     north(ax, 0.3, 13.6, r=0.55)
     scalebar(ax, 17.0, -3.1, L=10, step=2)
     dtitle(fr, 0.6, 1.62, 1, "PLANTA DE CONJUNTO", "1:100")
@@ -111,12 +113,12 @@ def A01(pdf):
     fr.text(x0, y0, "DATOS DEL TERRENO Y DEL PROYECTO", fontsize=7.2, fontweight="bold")
     rows = [["Concepto", "Valor"],
             ["Ubicación", "Mejicanos, San Salvador (13.7313 N, 89.2220 O)"],
-            ["Área del lote (según polígono V1–V4)", f"{S['lot']:.2f} m²"],
+            ["Área del lote (parcela catastral 0608U180097)", f"{m.LOT_AREA_CNR:.1f} m²"],
             ["Huella edificada PB (incl. muros)", f"{S['fp']:.2f} m²"],
             ["Factor de ocupación del suelo (FOS)", f"{S['fos']:.2f}"],
             ["Área construida cerrada (3 plantas)", f"{S['built']:.2f} m²"],
             ["Factor de ocupación total (FOT)", f"{S['fot']:.2f}"],
-            ["Área permeable (jardines, retiro y franja de grava)", f"{S['perm']:.2f} m² ({S['perm'] / S['lot'] * 100:.0f} %)"],
+            ["Área permeable (jardines y retiros)", f"{S['perm']:.2f} m² ({S['perm'] / S['lot'] * 100:.0f} %)"],
             ["Apartamentos", "5 (C en planta baja; A y B en N1 y N2)"],
             ["Área útil apto. A / B / C", f"{S['A']:.2f} / {S['B']:.2f} / {S['C']:.2f} m²"],
             ["Estacionamientos", "5 autos (1 compacto) + 2 motos + 3 bicicletas"],
@@ -125,8 +127,8 @@ def A01(pdf):
     yb_ = table(fr, x0, y0 - 0.1, [1.95, 1.95], rows, fs=5.4, rh=0.165)
     notes(fr, x0, yb_ - 0.12, [
         "NOTAS",
-        "1. Polígono, área y rumbos del lote tomados del modelo del anteproyecto (norte del plano = norte verdadero, supuesto). Verificar con escritura y levantamiento topográfico antes de solicitar permisos.",
-        "2. Rev. E: retiro de 1.00 m hacia la Av. Santiago (medido perpendicular al lindero) y 1.00 m hacial Pje. Quinta Amalia. FOS, FOT, retiros, área permeable y estacionamientos deben confrontarse con la calificación de lugar y la línea de construcción que emita OPAMSS para este inmueble.",
+        "1. Rev. M: polígono y área tomados de la parcela catastral 0608U180097 del CNR (sector U18 de Mejicanos), según la capa de planimetría del geovisor de OPAMSS. Son linderos referenciales: verificar con escritura, ubicación catastral del CNR y levantamiento topográfico antes de solicitar permisos.",
+        f"2. Rev. M: el edificio conserva su tamaño en un lote 9 % menor. El muro norte queda en colindancia, la fachada sur toca el lindero en sus dos extremos (retiro frontal de 0 a {1.0 - m.LOT_MID[1]:.2f} m) y el retiro a la Av. Santiago mide de {(m.xle(4.0) - m.xe(4.0)) * m.E_DIR[1]:.2f} a {(m.xle(8.3) - m.xe(8.3)) * m.E_DIR[1]:.2f} m. FOS, FOT, retiros, área permeable y estacionamientos deben confrontarse con la calificación de lugar y la línea de construcción que emita OPAMSS.",
         "3. Desde el 16/02/2023 (reforma Art. VI.33-A) la dotación de estacionamientos es referencial; confirmar con OPAMSS las condiciones que aplique al calificar el proyecto (5 viviendas, 5 cajones, uno de ellos compacto).",
         "4. La escalera común es abierta y sube hasta la azotea sin cubierta; las pérgolas de la azotea no son área techada cerrada (confirmar criterio con OPAMSS).",
     ], fs=5.4, width=80)
@@ -145,12 +147,12 @@ def A01(pdf):
 NOTES_PB = [
     "NOTAS — PLANTA BAJA",
     "1. NPT ±0.00 = vestíbulo y apto. C. El Pje. Quinta Amalia sube ≈ 5 % al poniente (acera +0.55 en el lindero poniente, −0.75 en la esquina) y la Av. Santiago ≈ 3 % al norte, según DEM de 30 m: confirmar con topografía.",
-    "2. Estacionamientos con piso inclinado: E-4 y E-5 al 5 % (−0.07 a −0.44); E-1 a E-3 al 3 % (+0.07 a +0.40), con ≥ 2.05 m libres bajo la viga de fachada y canaleta con rejilla (A-25). E-1 es compacto (3.0 m al frente, 2.3 m al fondo); 2 motos junto al E-2 y 3 bicicletas colgadas al fondo del E-1.",
-    "3. Rev. L, apto. C: 2.45 m libres bajo vigas; acceso por el pasaje (P-9, 3 gradas) y salida sin gradas al jardín (P-10). Muros de 15 cm hacia el estacionamiento; ventanas con antepecho 0.90 y reja.",
+    "2. Estacionamientos con piso inclinado: E-4 y E-5 al 5 % (−0.07 a −0.44); E-1 a E-3 al 3 % (+0.07 a +0.40), con ≥ 2.05 m libres bajo la viga de fachada y canaleta con rejilla (A-25). E-1 es compacto (2.9 m al frente, 2.3 m al fondo, cortina de 2.20 m); 2 motos junto al E-2 y 3 bicicletas colgadas al fondo del E-1.",
+    "3. Apto. C: 2.45 m libres bajo vigas; acceso por el ochave (P-9, 3 gradas) y salida sin gradas al jardín (P-10). Muros de 15 cm hacia el estacionamiento; ventanas con antepecho 0.90 y reja.",
     "4. Jardín y andadores a −0.05 con tragantes (H-07); el lado oriente es el patio del apto. C (seto). Jardineras bajo la escalera.",
     "5. Cisterna de 6.5 m³ útiles bajo el jardín poniente, junto al cuarto de bombas (H-02, E-07). Bodegas a +0.28 y cuarto de basura a +0.24.",
-    "6. Centro de medición (5 + 1) en la pared norte, junto a la esquina nororiente (acceso desde la avenida por la franja norte); tablero TSC en el vestíbulo (EL-01). Medidor ANDA junto al eje 3.",
-    "7. Cotas en planta acotada A-05. Mobiliario y vehículos son referenciales.",
+    "6. Rev. M: centro de medición (5 + 1) en la fachada oriente, bajo la V-9, legible desde la acera; tablero TSC en el vestíbulo. Medidor ANDA junto al eje 3.",
+    "7. Cotas en A-05. Mobiliario y vehículos, referenciales.",
 ]
 NOTES_T = [
     "NOTAS — PLANTA TÍPICA",

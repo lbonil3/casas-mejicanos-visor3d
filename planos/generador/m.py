@@ -6,32 +6,60 @@ from shapely.ops import unary_union
 
 # ------------------------------------------------------------------ terreno y huella
 S_N = 0.18465                       # pendiente del lindero norte (igual al modelo 3D)
-def yn(x): return 13.36 - S_N * (x - 2.95)          # lindero norte
-def yb(x): return yn(x) - 0.60                      # cara norte del edificio (franja de 0.60 m)
-def xw(y): return 0.2208 * y + 0.10                 # cara poniente del edificio (0.10 m dentro del lindero)
-def xl(y): return 0.220808 * y                      # lindero poniente
+# Rev. M: el lote es la parcela catastral 0608U180097 (CNR, sector U18 de Mejicanos; 262.6 m²), tomada de la capa de
+# planimetría del geovisor de OPAMSS y llevada a las coordenadas del modelo. Linderos referenciales: confirmar con
+# levantamiento topográfico. El edificio conserva su huella: el muro norte queda en colindancia (junta de 5 cm), la fachada
+# sur toca el lindero en sus dos extremos, la cara poniente se quiebra en y = 6.75 y la esquina suroriente se recorta con un ochave mayor.
+N_GAP = 0.05                        # junta entre la cara norte del edificio y el lindero norte
+def yn(x): return 12.81 - S_N * (x - 2.95)          # lindero norte
+def yb(x): return yn(x) - N_GAP                     # cara norte del edificio (en colindancia)
+XW_SW, XW_K = 0.90, 6.75            # cara poniente: quiebre en y = 6.75 (eje del muro de los baños); al sur se ciñe al lindero catastral
+def xw_n(y): return 0.2208 * y + 0.10               # cara poniente al norte del quiebre (se conserva)
+def xw(y):                                          # cara poniente del edificio
+    return xw_n(y) if y >= XW_K else XW_SW + (xw_n(XW_K) - XW_SW) * (y - 1.0) / (XW_K - 1.0)
 
-LOT = [(0.0, 0.0), (26.11, 0.0), (28.08, 8.72), (2.95, 13.36)]
+LOT = [(0.67, 1.01), (2.46, 12.9), (28.16, 8.15), (26.74, 3.99), (26.73, 3.96), (26.64, 3.72), (26.4, 3.24), (26.05, 2.76), (25.53, 2.24), (24.93, 1.8), (24.36, 1.48), (24.08, 1.36), (23.79, 1.24), (23.23, 1.06), (22.92, 0.99), (11.02, -0.6)]
+LOT_SW, LOT_NW, LOT_NE, LOT_E1, LOT_E0, LOT_MID = LOT[0], LOT[1], LOT[2], LOT[3], LOT[-2], LOT[-1]   # vértices principales (de E1 a E0: curva de la esquina)
+LOT_MAIN = [LOT_SW, LOT_NW, LOT_NE, LOT_E1, LOT_E0, LOT_MID]   # V1 a V6 (entre V4 y V5 va la curva de la esquina)
+LOT_CURVE = LineString(LOT[3:-1])
+LOT_AREA_CNR = 262.6                # área de la parcela en proyección UTM 16N (el campo del servidor, en Web Mercator, da 279.8)
+CLAVE_CAT = "0608U180097"
 LOTP = Polygon(LOT)
+def xl(y): return LOT_SW[0] + (LOT_NW[0] - LOT_SW[0]) * (y - LOT_SW[1]) / (LOT_NW[1] - LOT_SW[1])     # lindero poniente
+TAP_PTS = [LOT_SW, LOT_NW, LOT_NE]                   # linderos de colindancia (poniente y norte)
+STREET_PTS = [LOT_SW, LOT_MID, LOT_E0] + list(reversed(LOT[3:-2])) + [LOT_NE]   # linderos a la calle (pasaje, curva de la esquina y avenida)
+def tapia_poly():
+    """Tapia de colindancia (0.15 m) solo donde el edificio no ocupa el lindero: tramo poniente al norte del quiebre y frente al patio."""
+    g = LineString(TAP_PTS).buffer(0.15, cap_style=2, join_style=2).intersection(LOTP).difference(FLOOR.buffer(0.10))
+    return g.buffer(-0.07).buffer(0.07)
+def front_strip():
+    """Franja entre la fachada sur y el cordón (acera y accesos). Dentro del lote es retiro frontal (0 a 1.60 m); el resto es acera pública."""
+    return Polygon([(0.55, 0.0), (26.11, 0.0), (26.11 + 1.97 / 8.72, 1.0), (0.70, 1.0)]).union(LOTP.intersection(box(0, -1.0, 24.0, 1.0)))
+def ys(x):
+    """Lindero sur (quebrado en LOT_MID) y curva de la esquina: y del lindero para una x dada."""
+    pts = [LOT_SW, LOT_MID, LOT_E0] + list(reversed(LOT[3:-2]))
+    for (xa, ya), (xb, yb_) in zip(pts[:-1], pts[1:]):
+        if xa <= x <= xb: return ya + (yb_ - ya) * (x - xa) / max(xb - xa, 1e-9)
+    return pts[0][1] if x < pts[0][0] else pts[-1][1]
 # Rev. E: fachada oriente paralela al lindero de la Av. Santiago, con retiro de 1.00 m (medido perpendicular al lindero)
 RET_E = 1.00
-_LE = math.hypot(28.08 - 26.11, 8.72)                 # largo del lindero oriente (8.94 m)
+_LE = math.hypot(28.08 - 26.11, 8.72)                 # Rev. M: línea de la fachada oriente (se conserva; el lindero catastral queda de 1.00 a 1.45 m)
 E_DIR = ((28.08 - 26.11) / _LE, 8.72 / _LE)           # dirección del lindero (hacia el norte)
 E_N = (-E_DIR[1], E_DIR[0])                           # normal hacia adentro del lote (poniente)
 E_SLOPE = E_DIR[0] / E_DIR[1]                         # dx/dy del lindero
 _E0 = (26.11 + E_N[0] * RET_E, 0.0 + E_N[1] * RET_E)
 def xe(y): return _E0[0] + E_SLOPE * (y - _E0[1])    # cara exterior de la fachada oriente
-def xle(y): return 26.11 + E_SLOPE * y                # lindero oriente
+def xle(y): return LOT_E1[0] + (LOT_NE[0] - LOT_E1[0]) * (y - LOT_E1[1]) / (LOT_NE[1] - LOT_E1[1])   # lindero oriente (tramo recto, y ≥ 3.93)
+def xac(y): return 26.11 + E_SLOPE * y                # borde de la acera de la Av. Santiago en el modelo de terreno (línea anterior del lote)
 def xe_in(y, t=None): return xe(y) - (0.15 if t is None else t) / E_DIR[1]   # cara interior del muro oriente
 def _ne_corner():
     y = 8.3
     for _ in range(60): y = yb(xe(y))
     return (xe(y), y)
 NE = _ne_corner()
-OCH_A = (24.10, 1.0)                                  # ochave: 1.20 m sobre cada fachada desde la esquina
-_SE = (xe(1.0), 1.0)
-OCH_B = (_SE[0] + E_DIR[0] * 1.20, 1.0 + E_DIR[1] * 1.20)
-ENV = [(0.32, 1.0), OCH_A, OCH_B, NE, (2.92, yb(2.92))]
+OCH_A = (21.90, 1.0)                                  # Rev. M: ochave del eje 7 a la fachada oriente (libra la curva del lindero en la esquina)
+OCH_B = (xe(3.20), 3.20)
+ENV = [(XW_SW, 1.0), OCH_A, OCH_B, NE, (2.92, yb(2.92)), (xw_n(XW_K), XW_K)]
 PATIO_X0, PATIO_X1, PATIO_Y0 = 8.10, 17.90, 6.75
 FLOOR = Polygon(ENV).difference(box(PATIO_X0, PATIO_Y0, PATIO_X1, 20.0))
 T_EXT, T_INT = 0.15, 0.12
@@ -65,7 +93,7 @@ H_ESC = 0.28            # huella
 # ------------------------------------------------------------------ bordes exteriores (cara exterior)
 SQ2 = math.sqrt(2.0)
 EDGES = {
-    "S":   dict(p=(0.32, 1.0), d=(1.0, 0.0), n=(0.0, 1.0)),          # fachada sur (Pje. Quinta Amalia); u = x
+    "S":   dict(p=(XW_SW, 1.0), d=(1.0, 0.0), n=(0.0, 1.0)),          # fachada sur (Pje. Quinta Amalia); u = x
     "OCH": dict(p=OCH_A, d=None, n=None),                               # ochave; u = s (0..OCH_LEN)
     "E":   dict(p=(xe(0.0), 0.0), d=E_DIR, n=E_N),                       # fachada oriente (inclinada); u = y
     "PS":  dict(p=(0.0, 6.75), d=(1.0, 0.0), n=(0.0, -1.0)),          # patio, cara sur; u = x
@@ -104,8 +132,8 @@ BEAM_SHORT = {("B8", "C8"), ("A7'", "A8"), ("A7", "A7'"), ("B1", "B2")}   # luz 
 def beam_sec(a, b): return V2 if (a, b) in BEAM_LONG or (b, a) in BEAM_LONG else V1
 def _col(name, x, y): return dict(id=name, x=round(x, 3), y=round(y, 3))
 COLUMNS = [
-    _col("A1", 0.54, 1.15), _col("A2", 3.95, 1.15), _col("A3", 7.95, 1.15), _col("A4", 11.55, 1.15), _col("A5", 14.45, 1.15),
-    _col("A6", 18.05, 1.15), _col("A7", 21.70, 1.15), _col("A7'", 23.85, 1.15), _col("A8", xe(2.45) - 0.22, 2.45),
+    _col("A1", xw(1.15) + 0.21, 1.15), _col("A2", 3.95, 1.15), _col("A3", 7.95, 1.15), _col("A4", 11.55, 1.15), _col("A5", 14.45, 1.15),
+    _col("A6", 18.05, 1.15), _col("A7", 21.70, 1.15), _col("A7'", 23.69, 2.40), _col("A8", xe(3.50) - 0.22, 3.50),          # Rev. M: A7' al centro del ochave
     _col("B1", 1.75, 6.60), _col("B2", 3.95, 6.60), _col("B3", 7.95, 6.60), _col("B4", 11.55, 6.60), _col("B5", 14.45, 6.60),
     _col("B6", 18.05, 6.60), _col("B7", 21.70, 6.60), _col("B8", xe(6.60) - 0.22, 6.60),
     _col("W1", 2.27, 8.95),
@@ -144,18 +172,18 @@ def op(tag, kind, levels, host, a, b, sill=0.0, head=2.10, hinge=None, side=None
     OPEN.append(dict(tag=tag, kind=kind, levels=levels, host=host, a=a, b=b, sill=sill, head=head, hinge=hinge, side=side, note=note))
 PB, TIPO = ("PB",), ("N1", "N2")
 # --- planta baja, fachada sur
-op("R-1", "CORT", PB, ("S",), 0.98, 3.65, 0.0, 2.40, note="E-1 (compacto)")          # Rev. L: el área de motos pasa a ser el quinto cajón
+op("R-1", "CORT", PB, ("S",), 1.45, 3.65, 0.0, 2.40, note="E-1 (compacto)")          # Rev. L: el área de motos pasa a ser el quinto cajón
 op("R-2", "CORT", PB, ("S",), 4.25, 7.65, 0.0, 2.40, note="E-2 y 2 motos")
 op("R-2", "CORT", PB, ("S",), 8.25, 11.25, 0.0, 2.40, note="E-3")
 op("P-1", "P", PB, ("S",), 12.40, 13.60, 0.0, 2.30, hinge="a", side="-", note="acceso al edificio, abre hacia afuera")
 OPEN[-1]["dbl"] = True                      # puerta doble 2 × 0.60 (el barrido no invade la acera pública)
 op("R-2", "CORT", PB, ("S",), 14.75, 17.75, 0.0, 2.40, note="E-4")
 op("R-2", "CORT", PB, ("S",), 18.35, 21.40, 0.0, 2.40, note="E-5")
-op("P-9", "P", PB, ("S",), 22.10, 23.00, 0.0, 2.10, hinge="a", side="+", note="acceso apto. C (3 gradas en el retiro)")          # Rev. L
+op("P-9", "P", PB, ("OCH",), 2.75, 3.65, 0.0, 2.10, hinge="b", side="+", note="acceso apto. C por el ochave (3 gradas dentro del lote)")          # Rev. M
 # --- planta baja, oriente y patio
 # Rev. L: apto. C en la esquina oriente (ventanas con antepecho 0.90 y reja; el baño repite la V-9 de los niveles altos)
-op("V-13", "V", PB, ("OCH",), 0.35, 1.55, 0.90, 2.20, note="reja de protección")
-op("V-14", "V", PB, ("E",), 2.85, 4.50, 0.90, 2.20, note="reja de protección")
+op("V-13", "V", PB, ("OCH",), 0.40, 1.60, 0.90, 2.20, note="reja de protección")
+op("V-14", "V", PB, ("E",), 3.95, 5.60, 0.90, 2.20, note="reja de protección")
 op("V-9", "V", PB, ("E",), 6.95, 7.70, 1.60, 2.20)
 op("RJ-1", "RJ", PB, ("PW",), 8.15, 8.95, 1.90, 2.40)
 op("VANO", "VANO", PB, ("PS",), 11.85, 14.15, 0.0, 2.75, note="vestíbulo al jardín")
@@ -163,15 +191,15 @@ op("P-7", "P", PB, ("PW",), 7.10, 7.90, 0.0, 2.10, hinge="a", side="+", note="cu
 op("V-15", "V", PB, ("PE",), 6.95, 8.25, 0.90, 2.20, note="dormitorio apto. C (película esmerilada hasta 1.50 y reja)")
 op("P-10", "P", PB, ("PE",), 8.45, 9.35, 0.0, 2.10, hinge="b", side="+", note="dormitorio apto. C al jardín (vidriada, sin gradas)")
 # --- niveles 1 y 2
-op("V-1", "V", TIPO, ("S",), 1.20, 3.40, 1.00, 2.20)
+op("V-1", "V", TIPO, ("S",), 1.50, 3.40, 1.00, 2.20)
 op("V-2", "V", TIPO, ("S",), 4.40, 7.60, 0.60, 2.20)
 op("V-3", "V", TIPO, ("S",), 9.30, 11.10, 1.00, 2.20)
 op("V-4", "V", TIPO, ("S",), 12.30, 13.70, 0.90, 2.20)
 op("V-3", "V", TIPO, ("S",), 14.90, 16.70, 1.00, 2.20)
 op("V-5", "V", TIPO, ("S",), 18.40, 21.30, 0.60, 2.20)
-op("V-6", "V", TIPO, ("S",), 22.10, 23.40, 1.00, 2.20)
-op("V-7", "V", TIPO, ("OCH",), 0.35, 1.55, 1.00, 2.20)
-op("V-8", "V", TIPO, ("E",), 2.85, 4.50, 1.00, 2.20)
+op("V-6", "V", TIPO, ("OCH",), 0.40, 1.70, 1.00, 2.20)
+op("V-7", "V", TIPO, ("OCH",), 2.80, 4.00, 1.00, 2.20)
+op("V-8", "V", TIPO, ("E",), 3.95, 5.20, 1.00, 2.20)
 op("V-9", "V", TIPO, ("E",), 6.95, 7.70, 1.60, 2.20)
 op("V-10", "V", TIPO, ("PW",), 7.60, 9.80, 0.60, 2.20)
 op("V-11", "V", TIPO, ("PS",), 9.20, 11.20, 1.10, 2.20, note="vidrio esmerilado")
@@ -331,7 +359,7 @@ FOOT_SIZE = {"B3": 2.30, "B7": 2.20, "B6": 2.10, "A2": 2.10, "A3": 2.10, "A4": 2
              "C7": 2.00, "C1": 1.90, "A1": 1.90, "W1": 1.80, "C2": 1.80, "C3": 1.80, "C6": 1.80}
 FOOT_TYPE = {1.00: ("ZE", 0.25), 1.80: ("Z-1", 0.40), 1.90: ("Z-1", 0.40), 2.00: ("Z-2", 0.45), 2.10: ("Z-4", 0.45), 2.20: ("Z-5", 0.50), 2.30: ("Z-6", 0.50)}
 def footings():
-    lot_in = LOTP.buffer(-0.05, join_style=2)
+    lot_in = LOTP.buffer(-0.02, join_style=2)          # Rev. M: el edificio queda a 3–5 cm del lindero en el norte y en la esquina surponiente
     res = []
     allc = COLUMNS + ST_COLS
     for c in allc:
@@ -407,6 +435,9 @@ def checks():
         if f["poly"].difference(LOTP).area > 1e-6: errs.append(f"zapata {f['name']} sale del lote")
         for c in f["cols"]:
             if not f["poly"].contains(col_poly(c)): errs.append(f"zapata {f['name']} no contiene la columna {c['id']}")
+    if FLOOR.difference(LOTP.buffer(-0.02)).area > 1e-6: errs.append(f"la huella sale del lote ({FLOOR.difference(LOTP).area:.2f} m2)")
+    for p, _ in gradas_c():
+        if not p.within(LOTP): errs.append("las gradas de P-9 salen del lote")
     # 7. escalera: anchos y huellas (Art. VI.16 y VI.17)
     w1 = ST["xm0"] - ST["x0"]; w2 = ST["x1"] - ST["xm1"]
     if min(w1, w2) < 1.20 - 1e-9: errs.append("tramo de escalera menor de 1.20 m")
@@ -457,9 +488,9 @@ fu("T", "sofa", 19.10, 2.05, 19.95, 4.15, back="W")
 fu("T", "ctable", 20.25, 2.70, 20.85, 3.50)
 fu("T", "tv", 21.24, 2.30, 21.64, 3.90)
 fu("T", "arm", 20.20, 4.15, 20.95, 4.85, back="N")
-fu("T", "bed", 21.76, 2.00, 23.76, 3.60, head="W")                  # Rev. K: dormitorio principal B (esquina), cama queen 1.60
-fu("T", "ns", 21.76, 1.55, 22.21, 2.00); fu("T", "ns", 21.76, 3.60, 22.21, 4.05)
-fu("T", "closet", 23.60, 4.74, 25.95, 5.34, rod="x")
+fu("T", "bed", 21.76, 2.75, 23.76, 4.35, head="W")                  # Rev. M: dormitorio principal B (esquina con ochave mayor), cama queen 1.60
+fu("T", "ns", 21.76, 2.30, 22.21, 2.75); fu("T", "ns", 21.76, 4.35, 22.21, 4.80)
+fu("T", "closet", 24.00, 4.74, 25.95, 5.34, rod="x")
 fu("T", "island", 16.00, 3.70, 16.70, 5.10, seats="E")                    # Rev. K: isla de cocina B
 fu("T", "cs", poly="B"); fu("T", "heater", 25.79, 6.25, r=0.24, unit=(25.62, 6.32, 25.96, 6.45))
 fu("T", "bed", 18.05, 7.50, 19.95, 8.90, head="W")                  # Rev. K: dormitorio 2 B (con baño privado), cama matrimonial 1.40
@@ -479,7 +510,7 @@ fu("T", "duct", 11.61, 2.60, 11.91, 3.20, tag="DH"); fu("T", "duct", 14.09, 2.60
 fu("T", "closet", 4.15, 6.24, 6.60, 6.69, rod="x", linen=True); fu("T", "closet", 18.32, 6.24, 20.10, 6.69, rod="x", linen=True)          # Rev. L: empieza después de la columna B6
 fu("T", "ext", 11.61, 4.60)                                          # extintor PQS en pasillo común
 # --- planta baja (Rev. L: 5 cajones, apto. C, bodegas pequeñas, basura y bombas al ala poniente, cisterna bajo el jardín)
-fu("PB", "car", 2.72, 3.45, L=4.00, W=1.70, show="paint:e8e6e1", sedan=False)                         # E-1 compacto (cajón de 3.0 m al frente y 2.3 m al fondo)
+fu("PB", "car", 2.78, 3.45, L=4.00, W=1.70, show="paint:e8e6e1", sedan=False)                         # E-1 compacto (cajón de 2.9 m al frente y 2.3 m al fondo; cortina de 2.20 m)
 for cx, show in ((6.55, "paint:8f1d18"), (9.75, None), (16.25, "paint:1f3b5c"), (19.875, None)): fu("PB", "car", cx, 3.60, L=4.60, W=1.85, show=show, sedan=cx < 10)   # show: autos que se modelan en 3D
 for y0 in (1.35, 3.55): fu("PB", "moto", 4.30, y0, 5.05, y0 + 2.00)          # 2 motos junto al E-2 (queda 1.0 m libre al fondo hacia las bodegas)
 fu("PB", "bikes", 2.15, 5.55, 3.65, 6.60, wall=True)                # 3 bicicletas colgadas al fondo del cajón compacto
@@ -489,9 +520,9 @@ fu("PB", "cistern", 8.80, 7.85, 10.85, 9.70)                        # cisterna b
 fu("PB", "pump", 6.98, 8.95, r=0.22); fu("PB", "pump", 7.58, 8.95, r=0.22); fu("PB", "hyd", 7.28, 10.40, r=0.32)
 fu("PB", "pbase", 6.68, 8.55, 7.88, 9.35)
 # apto. C
-fu("PB", "tv", 21.78, 2.30, 22.18, 3.70, back="W")
-fu("PB", "sofa", 24.35, 2.30, 25.20, 3.70, back="E")
-fu("PB", "ctable", 23.00, 2.65, 23.50, 3.35)
+fu("PB", "tv", 21.78, 2.60, 22.18, 4.00, back="W")
+fu("PB", "sofa", 23.15, 2.60, 24.00, 4.00, back="E")          # Rev. M: sala corrida al poniente (la entrada pasa al ochave)
+fu("PB", "ctable", 22.45, 2.95, 22.85, 3.65)
 fu("PB", "closet", 21.78, 4.40, 22.38, 5.80, rod="y", linen=True, back="W")   # clóset de blancos y abrigos
 fu("PB", "counter", poly=[(23.75, 6.09), (25.95, 6.09), (25.95, 6.69), (23.75, 6.69)])
 fu("PB", "fridge", 23.05, 5.99, 23.75, 6.69, back="N")
@@ -634,11 +665,23 @@ def zpq(x):
     if x >= 3.95: return 0.07 + PQ_SLOPE_M * (11.55 - min(x, 11.55))
     return 0.07 + PQ_SLOPE_M * (11.55 - 3.95) + PQ_SLOPE_W * (3.95 - x)
 PQ_ROOMS = ("PB-01", "PB-02", "PB-03", "PB-05", "PB-06")
-CM_N = (25.45, 26.75)     # centro de medición (5 + 1 medidores) sobre la pared norte, junto a la esquina nororiente (u = x); se llega desde la Av. Santiago por la franja norte
+CM_E = (6.95, 8.25)       # Rev. M: centro de medición (5 + 1 medidores) en la fachada oriente, bajo la V-9 (u = y); se lee desde la acera de la Av. Santiago
+def cm_pts():
+    """Extremos del gabinete sobre la cara exterior de la fachada oriente y normal hacia afuera."""
+    return (xe(CM_E[0]), CM_E[0]), (xe(CM_E[1]), CM_E[1]), (-E_N[0], -E_N[1])
 ANDA_BOX = (7.70, 0.35, 8.20, 0.65)   # medidor ANDA en la franja frontal, junto al eje 3 (frente a la cisterna)
 Z_EXT_C = -0.45           # nivel del terreno exterior junto a las fachadas del apto. C (retiros sur y oriente)
-N_GRADAS_C = 3            # contrahuellas de la puerta P-9 (≈ 0.18 m): 2 huellas de 0.30 m en el retiro y el umbral
-GRADAS_C = dict(x0=22.05, x1=23.05, y=[0.40, 0.70, 1.00], z=[-0.53, -0.353, -0.177, 0.0])   # planta (y) y niveles (z) de las gradas de P-9
+N_GRADAS_C = 3            # contrahuellas de la puerta P-9 (≈ 0.18 m): 2 huellas de 0.30 m frente al ochave y el umbral
+GRADAS_Z = [-0.53, -0.353, -0.177, 0.0]
+def gradas_c():
+    """Rev. M: gradas de la P-9 sobre el ochave, dentro del lote. Devuelve [(polígono, z superior)] de afuera hacia la puerta."""
+    o = next(o for o in OPEN if o["tag"] == "P-9"); e = EDGES["OCH"]; d, n = e["d"], e["n"]
+    def pt(u, off): return (e["p"][0] + d[0] * u - n[0] * off, e["p"][1] + d[1] * u - n[1] * off)
+    out = []
+    for k in range(N_GRADAS_C - 1):
+        o0, o1 = 0.30 * (N_GRADAS_C - 1 - k), 0.30 * (N_GRADAS_C - 2 - k)
+        out.append((Polygon([pt(o["a"] - 0.05, o0), pt(o["b"] + 0.05, o0), pt(o["b"] + 0.05, o1), pt(o["a"] - 0.05, o1)]), GRADAS_Z[k + 1]))
+    return out
 NPT_PB = {"PB-07": 0.28, "PB-08": 0.28, "PB-09": 0.28, "PB-10": 0.28, "PB-11": 0.28, "PB-12": 0.28, "PB-13": 0.24, "PB-14": 0.0, "PB-04": 0.0}
 Z_WALL_PB = -0.90          # base de muros y columnas de PB (sobrecimiento bajo el piso más bajo)
 _PBR = None
@@ -658,9 +701,9 @@ def ground_z(x, y):
     if y < 0.0: return terrain(x, y)
     if FLOOR.buffer(0.01).contains(Point(x, y)): return zfloor(x, y)
     if y < 1.0 and x < 26.11: return acera(x) + (zin(x) - acera(x)) * y
-    if x >= xle(y) - 0.01: return terrain(x, y)                       # Av. Santiago y más allá
+    if x >= xac(y) - 0.01: return terrain(x, y)                       # Av. Santiago y más allá
     if x > 24.0 and y < 9.0:                                            # retiro oriente: del pie de la fachada a la acera de la avenida
-        xf, xl_ = min(xe(y), xle(y) - 0.3), xle(y); t = min(max((x - xf) / max(xl_ - xf, 0.1), 0.0), 1.0)
+        xf, xl_ = min(xe(y), xac(y) - 0.3), xac(y); t = min(max((x - xf) / max(xl_ - xf, 0.1), 0.0), 1.0)
         return Z_EXT_C + (terrain(xl_, y) - Z_EXT_C) * t
     if x < xw(y): return terrain(x, y)       # terreno vecino al poniente (aprox.)
     return -0.05

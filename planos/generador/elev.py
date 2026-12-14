@@ -87,10 +87,12 @@ def section(ax, cut, look, s_range, show_far=True, labels=True, footing=True):
                     ax.add_patch(Circle(((a + b) / 2, zh + 0.18), 0.17, fc="white", ec="k", lw=0.4, zorder=6))
                 elif o["kind"] == "RJ":
                     for k in range(5): line(ax, [(a, zs + k * 0.1), (b, zs + k * 0.1 + 0.05)], lw=0.3, z=6)
-    G_ = m.GRADAS_C                                                     # Rev. L: gradas de la puerta P-9 del apto. C (retiro sur)
-    if ax_ == "x" and G_["x0"] <= v <= G_["x1"]:
-        ys_, zs_ = G_["y"], G_["z"]
-        ax.add_patch(MplPoly([(ys_[0], zs_[0] - 0.15), (ys_[0], zs_[1]), (ys_[1], zs_[1]), (ys_[1], zs_[2]), (ys_[2], zs_[2]), (ys_[2], zs_[0] - 0.15)], closed=True, fc=CONC, ec="k", lw=0.4, zorder=5.2))
+    if ax_ == "x":                                                      # Rev. M: gradas de la puerta P-9 (frente al ochave), si el corte las toca
+        from shapely.geometry import LineString as _LS
+        for gp_, zt_ in m.gradas_c():
+            iv_ = gp_.intersection(_LS([(v, -5.0), (v, 20.0)]))
+            if not iv_.is_empty and iv_.length > 0.02:
+                ax.add_patch(MplPoly([(iv_.bounds[1], m.GRADAS_Z[0] - 0.15), (iv_.bounds[1], zt_), (iv_.bounds[3], zt_), (iv_.bounds[3], m.GRADAS_Z[0] - 0.15)], closed=True, fc=CONC, ec="k", lw=0.4, zorder=5.2))
     # vigas cortadas (perpendiculares al plano) y columnas cortadas
     for (na, nb, pa, pb) in m.beam_lines():
         Lb = LineString([pa, pb])
@@ -273,7 +275,7 @@ def brick(ax, s0, s1, z0, z1, z=5):
     while k < z1:
         line(ax, [(s0, k), (s1, k)], lw=0.12, c="#7b4a35", z=z); k += 0.075 * 1.0; row += 1
 
-CM_Z = (0.15, 1.35)          # centro de medición, alturas sobre NPT ±0.00 (0.60 a 1.80 m sobre el terreno de la franja norte)
+CM_Z = (0.15, 1.35)          # centro de medición, alturas sobre NPT ±0.00 (0.60 a 1.80 m sobre el terreno del retiro oriente)
 def reja(ax, s0, s1, z0, z1, z=6.6):
     """Reja de protección de las ventanas de planta baja (barrotes verticales @ 0.12 y dos pletinas)."""
     if s1 < s0: s0, s1 = s1, s0
@@ -315,13 +317,12 @@ def facade_south(ax):
     for x in (3.95, 7.95, 18.05, 21.70): rect(ax, x - 0.20, -0.80, x + 0.20, zt + 0.05, fc="#ededed", ec="k", lw=0.5, z=7)
     for a, b in ((11.25, 11.85), (14.15, 14.75)): brick(ax, a, b, -0.80, zt + 0.10, z=7)
     # franja de acceso entre la acera y el piso de cada local (vista de frente)
-    xs_ = [m.xw(0.5) + (26.11 - m.xw(0.5)) * i / 400 for i in range(401)]
+    xs_ = [m.XW_SW - 0.2 + (26.11 - m.XW_SW + 0.2) * i / 400 for i in range(401)]
     ax.add_patch(MplPoly([(x_, m.acera(x_)) for x_ in xs_] + [(x_, max(m.zin(x_), m.acera(x_))) for x_ in xs_[::-1]], closed=True, fc="#e4e1da", ec="#555", lw=0.3, zorder=7.5))
     # rebalses
     for x, y in __import__("mep").GARG: rect(ax, x - 0.03, 9.10, x + 0.03, 9.16, fc="#333", ec="k", lw=0.3, z=8)
     # Rev. L: gradas de la puerta P-9 (vistas de frente)
-    G_ = m.GRADAS_C
-    for k in range(len(G_["z"]) - 1): rect(ax, G_["x0"], G_["z"][k], G_["x1"], G_["z"][k + 1], fc="#d6d2c8", ec="k", lw=0.35, z=8)
+    for k, (gp_, zt_) in enumerate(m.gradas_c()): rect(ax, gp_.bounds[0], m.GRADAS_Z[k], gp_.bounds[2], zt_, fc="#d6d2c8", ec="k", lw=0.35, z=8)
 
 def facade_east(ax, far=True):
     zt = m.Z_PRETIL; yb_ = m.NE[1]; yo = m.OCH_B[1]
@@ -333,7 +334,7 @@ def facade_east(ax, far=True):
         for base in (0.0, 3.0, 6.0):
             line(ax, [(m.ST["y1"], base + 1.588), (m.ST["y2"], base + 1.588)], lw=0.5, c="#777", z=2)
             line(ax, [(m.ST["y2"], base + 1.588), (m.ST["y2"], base + 2.588)], lw=0.4, c="#777", z=2)
-    zav = lambda y_: m.terrain(m.xle(y_), y_)                            # Rev. K: acera de la Av. Santiago (sube 3 % al norte)
+    zav = lambda y_: m.terrain(m.xac(y_), y_)                            # Rev. K: acera de la Av. Santiago (sube 3 % al norte)
     ze = zav(0.0)
     if far:   # terreno del lote detrás de la esquina NE (jardín ≈ ±0.00) bajando hacia la avenida
         y2_ = m.yb(8.10) + 0.3
@@ -356,6 +357,12 @@ def facade_east(ax, far=True):
                 if o["kind"] == "V":
                     win_elev(ax, s0, s1, z0 + o["sill"], z0 + o["head"])
                     if lv == "PB": reja(ax, s0, s1, z0 + o["sill"], z0 + o["head"])
+                elif o["kind"] == "P": door_elev(ax, s0, s1, *(m.zb_open(o) if lv == "PB" else (z0, z0 + o["head"])))          # Rev. M: P-9 en el ochave
+    # Rev. M: centro de medición (5 + 1) en la fachada oriente, bajo la V-9
+    c0_, c1_ = m.CM_E
+    rect(ax, c0_, CM_Z[0], c1_, CM_Z[1], fc="#9a9a9a", ec="k", lw=0.4, z=6.2)
+    for k in range(1, 3): line(ax, [(c0_ + k * (c1_ - c0_) / 3, CM_Z[0]), (c0_ + k * (c1_ - c0_) / 3, CM_Z[1])], lw=0.3, z=6.3)
+    line(ax, [(c0_, (CM_Z[0] + CM_Z[1]) / 2), (c1_, (CM_Z[0] + CM_Z[1]) / 2)], lw=0.3, z=6.3)
 
 def facade_west(ax):
     zt = m.Z_PRETIL; y1 = m.yb(2.92)
@@ -366,8 +373,9 @@ def facade_west(ax):
     rect(ax, 1.0, zt - 0.12, y1, zt, fc="#d0d0d0", ec="k", lw=0.4, z=4)
     # tapia poniente (en el lindero) delante, h 2.50 sobre el terreno vecino
     zl = lambda y_: m.terrain(m.xl(y_), y_)
-    line(ax, [(0.0, zl(0.0) + 2.50), (13.36, zl(13.36) + 2.50)], lw=0.4, c="#555", z=6)
-    for y_ in (0.0, 13.36): line(ax, [(y_, zl(y_)), (y_, zl(y_) + 2.50)], lw=0.4, c="#555", z=6)
+    _y0, _y1 = m.XW_K, m.LOT_NW[1]                                       # Rev. M: tapia solo al norte del quiebre de la fachada
+    line(ax, [(_y0, zl(_y0) + 2.50), (_y1, zl(_y1) + 2.50)], lw=0.4, c="#555", z=6)
+    for y_ in (_y0, _y1): line(ax, [(y_, zl(y_)), (y_, zl(y_) + 2.50)], lw=0.4, c="#555", z=6)
 
 def facade_north(ax):
     """Fachada norte (mirando al sur): alas A y B en primer plano, patio con escalera al centro."""
@@ -397,11 +405,8 @@ def facade_north(ax):
         rect(ax, a, -0.05, b, 0.0, fc="#777", ec="k", lw=0.3, z=4)
         for z in (2.75, 5.75): rect(ax, a, z, b, z + 0.25, fc="#e6e6e6", ec="k", lw=0.35, z=4)
         rect(ax, a, zt - 0.12, b, zt, fc="#d0d0d0", ec="k", lw=0.4, z=4)
-    rect(ax, m.CM_N[0], CM_Z[0], m.CM_N[1], CM_Z[1], fc="#9a9a9a", ec="k", lw=0.4, z=5)          # centro de medición (5 + 1) en la pared norte
-    for k in range(1, 3): line(ax, [(m.CM_N[0] + k * (m.CM_N[1] - m.CM_N[0]) / 3, CM_Z[0]), (m.CM_N[0] + k * (m.CM_N[1] - m.CM_N[0]) / 3, CM_Z[1])], lw=0.3, z=5.1)
-    line(ax, [(m.CM_N[0], (CM_Z[0] + CM_Z[1]) / 2), (m.CM_N[1], (CM_Z[0] + CM_Z[1]) / 2)], lw=0.3, z=5.1)
     # tapia norte (lindero) en primer plano, h 2.50, en línea de trazos
-    rect(ax, 2.95, 0.0, 28.08, 2.50, fc="none", ec="#555", lw=0.4, ls=(0, (5, 2)), z=6)
+    rect(ax, m.PATIO_X0, 0.0, m.PATIO_X1, 2.50, fc="none", ec="#555", lw=0.4, ls=(0, (5, 2)), z=6)          # Rev. M: tapia solo frente al patio
 
 def patio_south_elev(ax):
     """Elevación interior del patio: cara sur (y 6.75) vista desde el norte."""

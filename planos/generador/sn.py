@@ -302,7 +302,7 @@ def G03(pdf):
         "La planta baja guarda cinco autos, los servicios y un apartamento de un dormitorio con entrada propia y salida al jardín; los dos niveles superiores son para vivir, con dormitorios y baños hacia el patio "
         "y salas hacia la calle. La azotea con pérgolas es el área común del edificio.",
     ], fs=6.4, width=82, lh=1.38)
-    ideas = [("1", "Esquina y retiro", "Retiro de 1.00 m al Pje. Quinta Amalia y a Av. Santiago; ochave en la esquina y medidores en la pared norte, fuera de la vista."),
+    ideas = [("1", "Esquina y retiro", "Lote catastral de 262.6 m²: la fachada sigue el pasaje y deja un jardín frontal de hasta 1.60 m; ochave amplio en la esquina, con la entrada del apto. C."),
              ("2", "Patio al norte", "Luz y ventilación para baños y dormitorios; jardín sobre suelo natural."),
              ("3", "Escalera abierta", "Circulación ventilada, sin costos de ascensor ni de presurización."),
              ("4", "Apilado simple", "Baños y cocinas uno sobre otro: bajantes rectos y cuatro ductos."),
@@ -472,8 +472,8 @@ def G04(pdf):
     shp(ax, m.LOTP, fc="#f7f5f0", ec="none", z=0)
     rect(ax, -5.0, -6.5, 32.2, -0.30, fc="#e3e3e3", ec="none", z=0)
     ax.add_patch(MPoly([(26.11, -0.30), (28.08, 8.72), (31.4, 19.5), (32.2, 19.5), (32.2, -6.5), (26.0, -6.5)], closed=True, fc="#e3e3e3", ec="none", zorder=0))
-    for poly, t, at in (([(-5.0, -0.3), (0.0, 0.0), (2.95, 13.36), (-5.0, 15.0)], "colindancia poniente\n(vivienda existente)", (-2.4, 4.0)),
-                        ([(2.95, 13.36), (28.08, 8.72), (31.4, 19.5), (-5.0, 19.5), (-5.0, 15.0)], "colindancia norte (viviendas existentes)", (5.5, 16.4))):
+    for poly, t, at in (([(-5.0, -0.3), (0.3, -0.3), m.LOT_SW, m.LOT_NW, (-5.0, 15.0)], "colindancia poniente\n(vivienda existente)", (-2.4, 4.0)),
+                        ([m.LOT_NW, m.LOT_NE, (31.4, 19.5), (-5.0, 19.5), (-5.0, 15.0)], "colindancia norte (viviendas existentes)", (5.5, 16.4))):
         ax.add_patch(MPoly(poly, closed=True, fc="#eeeeee", ec="#bdbdbd", lw=0.4, hatch="////", zorder=0))
         txt(ax, at[0], at[1], t, fs=4.8, color="#666", bg="white")
     plans.draw_lot(ax)
@@ -530,7 +530,7 @@ def G04(pdf):
             ["Factor de ocupación del suelo (FOS)", f"{S['fos']:.2f}", "Por confirmar con la calificación de lugar"],
             ["Factor de ocupación total (FOT)", f"{S['fot']:.2f}", "Por confirmar con la calificación de lugar"],
             ["Altura", "3 plantas; 10.30 m al pretil", "Por confirmar con la calificación de lugar"],
-            ["Retiros", "1.00 m al Pje. Quinta Amalia y a la Av. Santiago; 0 en colindancias", "Línea de construcción de OPAMSS"],
+            ["Retiros", "0 a 1.60 m al Pje. Quinta Amalia; 0.75 a 1.25 m a la Av. Santiago; 0 en colindancias", "Línea de construcción de OPAMSS"],
             ["Área permeable", f"{S['perm']:.0f} m² ({S['perm'] / S['lot'] * 100:.0f} %)", "Por confirmar con la calificación de lugar"],
             ["Densidad", f"5 viviendas ({5 / S['lot'] * 10000:.0f} viv/ha)", "Por confirmar con la calificación de lugar"],
             ["Estacionamientos", "5 autos (1 compacto) + 2 motos + 3 bicicletas", "Art. VI.33-A (referencial)"]]

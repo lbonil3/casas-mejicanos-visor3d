@@ -50,7 +50,7 @@ Q_PORC = 2 * sum(r["area"] for r in rp["N1"] if r["fin"] in ("SOC", "COC", "DOR"
          + sum(r["area"] for r in RC if r["fin"] in ("SOC", "COC", "DOR"))
 Q_PBAN = 2 * sum(r["area"] for r in rp["N1"] if r["fin"] == "BAN") + sum(r["area"] for r in RC if r["fin"] == "BAN")
 A_C_BRUTA = A_C * 1.15                                                # huella del apto. C con muros
-front = Polygon([(m.xl(0.0), 0.0), (26.11, 0.0), (26.11 + 1.97 / 8.72, 1.0), (m.xl(1.0), 1.0)]).difference(m.FLOOR).area
+front = m.front_strip().difference(m.FLOOR).area
 Q_CONC_PQ = sum(r["area"] for r in rp["PB"] if r["fin"] == "PB-PQ") + front
 Q_CONC_SERV = sum(r["area"] for r in rp["PB"] if r["fin"] == "SERV")
 Q_AZUL = 4 * 12.8 + 4 * 11.0 + 14.0 + 4 * (2.6 + 1.7) * 0.58 + 2.2 * 0.58          # Rev. L: baños A más grandes (12.8 m² c/u), baño C (14 m²) y salpicadero de su cocina
@@ -70,7 +70,7 @@ N_SHOWER = 2 * sum(1 for f in m.FURN["T"] if f["t"] == "shower") + sum(1 for f i
 Q_REJAS = sum(w * h * n for (t, w, h, s), n in wc.items() if t in ("V-13", "V-14", "V-15"))          # rejas de las ventanas de PB del apto. C
 Q_CANAL = sum(o["b"] - o["a"] for o in m.OPEN if o["kind"] == "CORT" and o["host"][0] == "S" and o["b"] < 11.5)          # accesos de E-1, E-2 y E-3
 garden = m.PATIO.difference(box(m.PATIO_X0, 6.75, m.PATIO_X1, 7.60)).difference(box(11.0, 6.75, 15.0, 12.0)).area + m.LOTP.difference(m.FLOOR).intersection(Polygon([(m.xe(1.0), 1.0), (30, 1.0), (30, 15), (m.xe(15.0), 15.0)])).area
-tap_len = LineString([(0.0, 0.0), (2.95, 13.36), (28.08, 8.72)]).length
+tap_len = m.tapia_poly().area / 0.15          # Rev. M: tapia solo donde el edificio no ocupa el lindero
 A_UTIL = 2 * (sum(r["area"] for r in rp["N1"] if r["apt"] == "A") + sum(r["area"] for r in rp["N1"] if r["apt"] == "B")) + A_C
 A_CONST = 3 * m.FLOOR.area
 
@@ -177,12 +177,12 @@ rows = [
  (7, "8.1b", "Rev. L, apto. C: agua fría y caliente (baño, cocina y lavadora), ramal Ø 3/4\" de 22 m bajo vigas desde el ducto DH y submedidor SM-C", "u", 1, 1150, "H-02 / H-09"),
  (7, "8.2", "Equipo hidroneumático: 2 bombas 2 HP + tanque 80 gal + tablero", "global", 1, 3600, "H-01 / H-02"),
  (7, "8.3", "Acometida ANDA, medidor, llenado de cisterna y principal Ø 1¼\"", "global", 1, 1800, "H-02"),
- (7, "8.4", "Aguas negras: bajantes, derivaciones, 6 cajas (fondos de −0.20 a −1.35), ramales del apto. C bajo su piso y acometida Ø 6\" en la esquina oriente", "global", 1, 7100, "H-05 / H-06"),
+ (7, "8.4", "Aguas negras: bajantes, derivaciones, 6 cajas (fondos de −0.20 a −1.25), colector bajo el piso del estacionamiento y del apto. C y acometida Ø 6\" a la Av. Santiago", "global", 1, 7100, "H-05 / H-06"),
  (7, "8.4b", "Bajantes BAN-5 / BAN-6 Ø 3\" de lavandería en C.S. (3 niveles, con desvío bajo la losa de N1), VTR y conexión a colector; cajas de lavadora empotradas", "global", 1, 1600, "H-05 / H-06"),
  (7, "8.5", "Aguas lluvias: tragantes, tubería y descargas a cordón", "global", 1, 2500, "H-07"),
  (8, "9.1", "Instalación eléctrica por apartamento A o B (tablero TA 125 A, circuitos, salidas; 2 circuitos 2P-40 A del calentador y 2P-30 A de secadora)", "u", 4, 3480, "EL-03 / EL-05"),
  (8, "9.1b", "Rev. L, apto. C: tablero TA-C 125 A, 14 circuitos y salidas (2P-60 A del calentador, 2P-30 A de secadora)", "u", 1, 2650, "EL-02 / EL-04 / EL-06"),
- (8, "9.2", "Acometida 400 A, centro de medición (6 medidores, pared norte), TSC y 5 alimentadores #2 Cu a 2P-100 A", "global", 1, 10600, "EL-01 / EL-06"),
+ (8, "9.2", "Acometida 400 A, centro de medición (6 medidores, fachada oriente), TSC y 5 alimentadores #2 Cu a 2P-100 A", "global", 1, 10600, "EL-01 / EL-06"),
  (8, "9.3", "Luminarias LED (apartamentos y áreas comunes)", "u", N_LUM, 28, "EL-02 / EL-03"),
  (8, "9.3b", "Ventiladores de techo 52\" con luz LED y control de pared (dormitorios y salas)", "u", N_FAN, 140, "EL-03"),
  (8, "9.4", "Intercomunicador, cerradura eléctrica, CCTV, timbre del apto. C y puesta a tierra", "global", 1, 2660, "EL-07"),

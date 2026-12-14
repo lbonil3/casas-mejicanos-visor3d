@@ -15,7 +15,7 @@ DOOR_SPEC = OrderedDict([
     ("P-5", ("Bodegas y pasillo de bodegas", "Lámina de acero cal. 18 con celosía superior e inferior, porta-candado")),
     ("P-7", ("Cuarto de bombas (desde el jardín)", "Lámina cal. 18 con celosía, cerradura, abre hacia el cuarto")),
     ("P-8", ("Vestíbulo — estacionamiento", "Metálica tipo tambor con cierrapuertas y mirilla de vidrio")),
-    ("P-9", ("Entrada del apto. C (al pasaje)", "Metálica de seguridad con relleno aislante, cerradura multipunto, mirilla y sello contra lluvia; abre hacia adentro, 3 gradas en el retiro")),
+    ("P-9", ("Entrada del apto. C (por el ochave)", "Metálica de seguridad con relleno aislante, cerradura multipunto, mirilla y sello contra lluvia; abre hacia adentro, 3 gradas frente al ochave, dentro del lote")),
     ("P-10", ("Dormitorio del apto. C al jardín", "Aluminio y vidrio templado 6 mm con película esmerilada hasta 1.50 m, cerradura y reja abatible; umbral de 5 cm, sin gradas")),
     ("P-11", ("Cuarto de basura", "Lámina de acero cal. 18 con celosía superior e inferior y cerradura")),
     ("R-1", ("Estacionamiento E-1 (compacto)", "Cortina enrollable de lámina galvanizada cal. 24, eje con resortes, guías y cerradura")),
@@ -191,7 +191,7 @@ def A24(pdf):
         "3. Carga de ocupantes estimada: 4 apartamentos × 5 personas + apto. C × 2 = 22 personas; capacidad de la escalera y de P-1 muy superior a la demanda.",
         "4. Extintores PQS 10 lb en vestíbulo PB, pasillo común de cada nivel y estacionamiento oriente; detector de humo autónomo (batería) en cada pasillo de apartamento, en el hall del apto. C y en el pasillo común.",
         "5. Luces de emergencia en vestíbulo, pasillos comunes, descansos de escalera y estacionamiento; rótulos SALIDA fotoluminiscentes.",
-        "6. Separación entre apartamentos y pasillo común con muros de bloque de concreto; puertas P-2 metálicas recomendadas RF 30 min. Apto. C: muros de 15 cm hacia el estacionamiento, salida directa al pasaje (P-9) y segunda salida al jardín (P-10).",
+        "6. Separación entre apartamentos y pasillo común con muros de bloque de concreto; puertas P-2 metálicas recomendadas RF 30 min. Apto. C: muros de 15 cm hacia el estacionamiento, salida directa a la calle por el ochave (P-9) y segunda salida al jardín (P-10).",
         "7. Validar con el Cuerpo de Bomberos de El Salvador y la normativa vigente al tramitar el permiso.",
     ], fs=5.5, width=118)
     save(pdf, fig)

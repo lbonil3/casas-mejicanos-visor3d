@@ -131,7 +131,7 @@ def phase_items(ph):
         it.append((g, z0, z1, ACC if p == ph and kind not in ("fence", "box", "green") else COL[kind], alpha))
     lot = m.LOTP
     if ph <= 7:                                                      # tapial y caseta-bodega
-        fence = LineString([(0.0, 0.0), (26.11, 0.0), (28.08, 8.72)]).buffer(0.06, cap_style=2)
+        fence = LineString(m.STREET_PTS).buffer(0.06, cap_style=2)
         add(fence, 0.0, 2.2, "fence", 1)
         add(box(15.15, 7.85, 16.95, 10.65), 0.0, 2.5, "box", 1)
     if ph == 2:                                                      # fundaciones y cisterna (solo en su fase)
@@ -433,7 +433,7 @@ def site_base(ax):
     txt(ax, 29.2, 4.5, "AV. SANTIAGO", fs=5.4, rot=77.3, style="italic", color="#555")
 
 def tapial(ax):
-    pts = [(0.0, 0.0), (26.11, 0.0), (28.08, 8.72)]
+    pts = list(m.STREET_PTS)
     line(ax, pts, c="#4a4f55", lw=1.6, z=6)
     # portón vehicular y acceso peatonal (huecos en el tapial)
     for a, b, t in ((16.5, 20.5, "portón 4.00"), (12.45, 13.55, "peatonal")):

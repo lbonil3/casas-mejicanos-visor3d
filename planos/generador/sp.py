@@ -32,7 +32,7 @@ def P01(pdf):
         ax.imshow(im, interpolation="lanczos"); ax.set_xticks([]); ax.set_yticks([])
         for s_ in ax.spines.values(): s_.set_linewidth(0.6)
         dtitle(fr, x0 - 0.05, y0 - 0.25, i + 1, t, "sin escala", sub, fs=7.2)
-    notes(fr, 0.62, 2.12, ["Renders del modelo 3D (Blender Cycles) con la misma geometría de los planos: retiro de 1.00 m a la Av. Santiago, ochave, columnas 0.40 × 0.55 y azotea con pérgolas.",
+    notes(fr, 0.62, 2.12, ["Renders del modelo 3D (Blender Cycles) con la misma geometría de los planos: ochave, columnas 0.40 × 0.55 y azotea con pérgolas.",
                             "Colores, texturas, vegetación, mobiliario urbano y vehículos son ilustrativos. Modelo navegable y en realidad aumentada en el visor 3D del proyecto."], fs=5.4, width=170)
     save(pdf, fig)
 
@@ -192,12 +192,12 @@ def P02(pdf):
 def P03(pdf):
     fig, fr = page("P-03", "Fachadas oriente y norte a color", "1:100")
     ax = sax(fig, 0.6, 4.75, (0.3, 14.2), (-1.6, 12.4), 100)
-    ZF = lambda y_: m.terrain(m.xle(y_), y_); ZE = ZF(0.0)   # Rev. K: Av. Santiago sube ≈ 3 % al norte
+    ZF = lambda y_: m.terrain(m.xac(y_), y_); ZE = ZF(0.0)   # Rev. K: Av. Santiago sube ≈ 3 % al norte
     sky(ax, 0.3, 14.2, ZE, 12.4); street(ax, 0.3, 14.2, zf=ZF)
     with color_mode():
         elev.facade_east(ax); sb.pergola_elev(ax, "y")
     tree(ax, 13.6, ZF(13.6), h=6.0, r=1.5, seed=7); person(ax, 3.0, ZF(3.0), 1.70, "#3f4a55"); person(ax, 8.6, ZF(8.6), 1.62, "#6b5a4d", sign=-1)
-    dtitle(fr, 0.55, 4.52, 1, "FACHADA ORIENTE — AV. SANTIAGO", "1:100", "retiro 1.00 m; vanos y cotas en A-11", fs=7.6)
+    dtitle(fr, 0.55, 4.52, 1, "FACHADA ORIENTE — AV. SANTIAGO", "1:100", "vanos y cotas en A-11", fs=7.6)
     ax = sax(fig, 6.35, 4.75, (27.6, 2.3), (-1.0, 12.4), 100)          # Rev. L: vista desde el norte, con el oriente a la izquierda (como A-12)
     sky(ax, 2.3, 27.6, 0.0, 12.4)
     rect(ax, 2.3, -1.0, 27.6, 0.0, fc="#a9c98f", ec="none", z=0.5)

@@ -292,8 +292,9 @@ def T01(pdf):
         if ang > 90: ang -= 180
         if ang < -90: ang += 180
         nx, ny = (q[1] - p[1]) / d, -(q[0] - p[0]) / d
-        ax.text(mx + nx * 0.9, my + ny * 0.9, f"{d:.2f} m\n{bearing(p, q)}", fontsize=5.0, ha="center", va="center", rotation=ang, zorder=9)
-    for i, p in enumerate(L):
+        if d > 2.0: ax.text(mx + nx * 0.9, my + ny * 0.9, f"{d:.2f} m\n{bearing(p, q)}", fontsize=5.0, ha="center", va="center", rotation=ang, zorder=9)
+    txt(ax, 26.9, 1.6, f"curva 4–5\ndesarrollo {m.LOT_CURVE.length:.2f} m", fs=4.6, color="#555", ha="left")
+    for i, p in enumerate(m.LOT_MAIN):
         ax.add_patch(Circle(p, 0.22, fc="white", ec=RED, lw=0.8, zorder=8)); txt(ax, p[0], p[1], str(i + 1), fs=4.6, color=RED, bold=True)
     txt(ax, 13.0, -2.2, "PJE. QUINTA AMALIA (sube ≈ 5 % al poniente; confirmar)", fs=6.0, style="italic")
     txt(ax, 29.6, 5.0, "AV. SANTIAGO (sube ≈ 3 % al norte)", fs=5.6, style="italic", rot=77.3)
@@ -304,10 +305,12 @@ def T01(pdf):
     north(ax, -1.8, 14.6, r=0.6)
     dtitle(fr, 0.6, 2.77, 1, "POLIGONAL DEL LOTE Y NIVELES DE PROYECTO", "1:125", "coordenadas locales; rumbos respecto al eje Y del plano", fs=7.2)
     rows = [["Vértice", "X (m)", "Y (m)", "Lado", "Distancia (m)", "Rumbo"]]
-    for i, p in enumerate(L):
-        q = L[(i + 1) % len(L)]
-        rows.append([str(i + 1), f"{p[0]:.2f}", f"{p[1]:.2f}", f"{i + 1}–{(i + 1) % len(L) + 1}", f"{math.hypot(q[0] - p[0], q[1] - p[1]):.2f}", bearing(p, q)])
-    rows.append(["", "", "", "Área", f"{m.LOTP.area:.2f} m²", f"perímetro {m.LOTP.length:.2f} m"])
+    LM = m.LOT_MAIN
+    for i, p in enumerate(LM):
+        q = LM[(i + 1) % len(LM)]
+        if i == 3: rows.append(["4", f"{p[0]:.2f}", f"{p[1]:.2f}", "4–5 (curva)", f"{m.LOT_CURVE.length:.2f}", f"cuerda {math.hypot(q[0] - p[0], q[1] - p[1]):.2f} m"])
+        else: rows.append([str(i + 1), f"{p[0]:.2f}", f"{p[1]:.2f}", f"{i + 1}–{(i + 1) % len(LM) + 1}", f"{math.hypot(q[0] - p[0], q[1] - p[1]):.2f}", bearing(p, q)])
+    rows.append(["", "", "", "Área", f"{m.LOT_AREA_CNR:.1f} m²", f"perímetro {m.LOTP.length:.2f} m"])
     fr.text(12.3, 10.5, "CUADRO DE COORDENADAS (LOCALES)", fontsize=6.6, fontweight="bold")
     yb_ = table(fr, 12.3, 10.4, [0.5, 0.6, 0.6, 0.5, 0.85, 1.3], rows, fs=5.0, rh=0.17, align=["c", "r", "r", "c", "r", "c"])
     rows = [["Concepto", "Volumen (m³)", "Nota"]] + [[t, f"{v:.1f}", n] for t, v, n in earthworks()]
@@ -315,7 +318,7 @@ def T01(pdf):
     yb2 = table(fr, 12.3, yb_ - 0.35, [2.45, 0.75, 1.15], rows, fs=4.9, rh=0.17, align=["l", "r", "l"])
     notes(fr, 12.3, yb2 - 0.2, [
         "NOTAS — PRELIMINAR",
-        "1. Poligonal tomada del modelo de los planos (lote de 288.6 m²). Debe sustituirse por el levantamiento topográfico firmado (linderos, niveles, árboles, postes, pozos y colectores) antes del trámite.",
+        "1. Poligonal tomada de la parcela catastral 0608U180097 del CNR (capa de planimetría del geovisor de OPAMSS; 262.6 m²), referencial. Debe sustituirse por el levantamiento topográfico firmado (linderos, niveles, árboles, postes, pozos y colectores) antes del trámite.",
         "2. Rev. K: el Pje. Quinta Amalia sube ≈ 5 % hacia el poniente (≈ 1.30 m en el frente del lote). La PB acompaña la pendiente en los estacionamientos (A-02); el levantamiento debe dar niveles de acera cada 5 m y del interior del lote para ajustar NPT, cortes y rellenos.",
         "3. Volúmenes estimados con las fundaciones de E-02; los rellenos solo con material del sitio aprobado por el estudio de suelos.",
         "4. Coordenadas locales; enlazar a coordenadas oficiales (CNR) con el levantamiento.",

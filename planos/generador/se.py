@@ -132,6 +132,7 @@ def E02(pdf):
         shp(ax, f["poly"], fc="#f3e1c8" if f["type"] in ("Z-3", "ZC") else "#efefef", ec="k", lw=0.6, z=5)
         c = f["poly"].centroid
         ly = c.y - 0.42 if f["type"] != "ZC" else f["poly"].bounds[1] + 0.18
+        if f["type"] != "ZC" and any(abs(k["x"] - c.x) < 0.75 and abs(k["y"] - (ly - 0.13)) < 0.55 for k in f["cols"]): ly = min(c.y + 0.95, f["poly"].bounds[3] - 0.25)   # Rev. M: el rótulo libra la columna en las zapatas de lindero
         bar, sp = MESH.get(f["type"], ("#5", 0.15))
         draw_mesh(ax, f["poly"], sp)
         txt(ax, c.x, ly, f["name"], fs=4.4, bold=True, z=9, color="#7a3e00" if f["type"] in ("Z-3", "ZC") else "k", bg="white")
@@ -391,7 +392,7 @@ def E07(pdf):
 # ------------------------------------------------------------------ E-08 resumen del análisis sísmico (Rev. F)
 def E08(pdf):
     import json
-    S = json.load(open("/home/claude/set2/sismo_resumen.json"))
+    S = json.load(open(__import__("rutas").aqui("sismo_resumen.json")))
     fig, fr = page("E-08", "Resumen del análisis sísmico preliminar", "Sin escala")
     fr.text(0.7, 10.5, "RESUMEN DEL ANÁLISIS SÍSMICO PRELIMINAR — ESTRUCTURA REV. G", fontsize=8, fontweight="bold")
     y = notes(fr, 0.7, 10.28, [

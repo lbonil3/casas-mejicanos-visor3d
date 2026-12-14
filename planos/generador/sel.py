@@ -68,7 +68,7 @@ def EL01(pdf):
     y = notes(fr, 0.7, 10.5, [
         "NOTAS GENERALES ELÉCTRICAS",
         "1. Normas: Reglamento de instalaciones eléctricas aplicable en El Salvador, normas de la distribuidora (AES-CAESS) y NEC (NFPA 70) como referencia.",
-        "2. Sistema 120/240 V, 1 fase, 3 hilos + tierra. Centro de medición en la pared norte, junto a la esquina nororiente, con 6 medidores (5 apartamentos + servicios comunes); acceso desde la Av. Santiago por la franja norte. Ubicación sujeta a aprobación de la distribuidora.",
+        "2. Sistema 120/240 V, 1 fase, 3 hilos + tierra. Centro de medición en la fachada oriente (Av. Santiago), bajo la ventana V-9, con 6 medidores (5 apartamentos + servicios comunes); se lee desde la acera. Ubicación sujeta a aprobación de la distribuidora.",
         "3. Conductores de cobre THHN/THWN-2 90 °C (capacidad a 75 °C); calibre mínimo #12 AWG; tierra de equipo en todos los circuitos. Tubería PVC ced. 40 empotrada y EMT expuesta en estacionamiento.",
         "4. Tableros de apartamento TA de 125 A, 24 espacios, con interruptor principal 2P-100 A (calentador instantáneo de 18 kW; de 12 kW en el apto. C); tablero de servicios comunes TSC de 100 A en el vestíbulo, junto al ducto DE.",
         "5. Tomas GFCI en cocina, baños, exteriores y estacionamiento; AFCI recomendado en dormitorios. Alturas: tomas 0.30, interruptores 1.20, tomas de cocina 1.10 sobre piso.",
@@ -143,7 +143,7 @@ EL_NOTES = {
               "2. Interruptores a 1.20 m; S3v = tres vías (pasillo). Extractores de baños sin ventana conectados al interruptor del baño con temporizador.",
               "3. Igual en N1 (tableros TA-A1, TA-B1) y N2 (TA-A2, TA-B2)."],
     "EL-04": ["NOTAS — TOMAS Y FUERZA PB", "1. Tomas GFCI en estacionamiento y cuarto de bombas; bombas B-1/B-2 desde tablero de control del equipo hidroneumático (SC-5/SC-6).",
-              "2. Rev. L: centro de medición en la pared norte, junto a la esquina nororiente (acceso desde la avenida por la franja norte), TSC en el vestíbulo junto al ducto DE y TA-C en el hall del apto. C.", "3. Previsión de tubería vacía para motores de cortinas (SC-8).",
+              "2. Rev. M: centro de medición en la fachada oriente, bajo la V-9 (se lee desde la acera de la avenida); TSC en el vestíbulo junto al ducto DE y TA-C en el hall del apto. C.", "3. Previsión de tubería vacía para motores de cortinas (SC-8).",
               "4. Apto. C: número = circuito de TA-C. G = GFCI; E = 240 V (cocina 8, calentador de 12 kW 10, secadora 15); L = lavadora; AA = previsión de A/A a 2.20; C = campana."],
     "EL-05": ["NOTAS — TOMAS TÍPICA", "1. Número = circuito. G = GFCI; E = 240 V (cocina 8; calentador instantáneo 10 y 14, conexión directa; secadora 15 en C.S.); L = lavadora; AA = A/A a 2.20; C = campana.",
               "2. Tomas de cocina a 1.10 m, máx. 1.20 m entre tomas. TV/datos con tubo Ø 3/4\" al gabinete en DE."],
@@ -221,7 +221,7 @@ def EL07(pdf):
         ax.add_patch(Wedge_((x, y), 1.4, a - 25, a + 25)); rect(ax, x - 0.12, y - 0.08, x + 0.12, y + 0.08, fc="#333", ec="k", lw=0.3, z=12)
     txt(ax, 13.0, 0.40, "panel de\nintercomunicador\ny cerradura P-1", fs=3.6, color="#1f5fa8")
     rect(ax, 14.09, 3.30, 14.39, 3.80, fc="#1f5fa8", ec="k", lw=0.4, z=12); txt(ax, 15.0, 3.55, "gabinete\ntelecom", fs=3.6, color="#1f5fa8")
-    txt(ax, 23.5, 0.55, "timbre\nP-9", fs=3.4, color="#1f5fa8")
+    txt(ax, 25.9, 1.75, "timbre\nP-9", fs=3.4, color="#1f5fa8")
     GR = ((26.40, 3.50), (26.95, 6.00), (27.50, 8.40))          # en línea a lo largo del retiro oriente, a cada 2.50 m (hasta la esquina del centro de medición)
     for (x, y) in GR: ax.add_patch(Circle((x, y), 0.10, fc="#2e7d32", ec="k", lw=0.4, zorder=12))
     line(ax, list(GR), c="#2e7d32", lw=0.8, z=11); txt(ax, 28.25, 5.2, "tierra: 3 varillas\nen línea @ 2.50", fs=3.6, color="#2e7d32")

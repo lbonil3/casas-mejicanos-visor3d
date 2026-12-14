@@ -76,7 +76,7 @@ def compliance_rows():
             ["Escalera principal: ancho útil y descansos ≥ 1.20 m", "VI.17", "tramos 1.25 m · descanso 1.25 m", "Cumple"],
             ["Escalera de escape omitible si la principal está ≥ ¾ fuera del edificio y abierta en ≥ 2 lados", "VI.18", "100 % fuera del edificio, abierta al norte y con celosías de lamas (≥ 50 % libre) a oriente y poniente", "Cumple"],
             ["Estacionamientos (referenciales desde 16/02/2023)", "VI.33-A", "5 autos (1 compacto) + 2 motos + 3 bicicletas para 5 viviendas", "Referencial; confirmar"],
-            ["FOS / FOT / retiros / área permeable", "calif. de lugar", f"FOS {S['fos']:.2f} · FOT {S['fot']:.2f} · permeable {S['perm'] / S['lot'] * 100:.0f} % · retiros 1.00 m al Pje. Quinta Amalia y a la Av. Santiago", "Verificar con OPAMSS"]]
+            ["FOS / FOT / retiros / área permeable", "calif. de lugar", f"FOS {S['fos']:.2f} · FOT {S['fot']:.2f} · permeable {S['perm'] / S['lot'] * 100:.0f} % · retiros de 0 a 1.60 m al Pje. Quinta Amalia y de 0.75 a 1.25 m a la Av. Santiago", "Verificar con OPAMSS"]]
 
 def G01(pdf):
     fig, fr = page("G-01", "Datos generales, normativa, cumplimiento y cuadro de áreas", "Sin escala")

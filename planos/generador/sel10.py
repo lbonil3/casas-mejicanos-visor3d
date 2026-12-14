@@ -88,7 +88,7 @@ def EL12(pdf): wall_sheet(pdf, "EL-12", "C", "PB", [r for r in m.room_polys("PB"
 def EL13(pdf):
     import elev
     fig, fr = page("EL-13", "Centro de medición, acometida y puesta a tierra", "Indicada")
-    z0, z1 = elev.CM_Z; g = -0.45; x0, x1 = m.CM_N; W = x1 - x0
+    z0, z1 = elev.CM_Z; g = -0.45; x0, x1 = m.CM_E; W = x1 - x0; RET = round(m.xle((x0 + x1) / 2) - m.xe((x0 + x1) / 2), 2)          # Rev. M: retiro oriente frente al gabinete
     # 1. elevación del centro de medición
     ax = sax(fig, 0.8, 6.25, (-0.9, 2.5), (g - 0.25, 2.25), 30)
     rect(ax, -0.9, g, 2.5, 2.25, fc="#fbfaf7", ec="#999", lw=0.3, z=1); rect(ax, -0.9, g - 0.25, 2.5, g, fc="#f1eadc", ec="k", lw=0.4, z=2); line(ax, [(-0.9, 0.0), (2.5, 0.0)], c="#999", lw=0.3, ls=(0, (4, 2)), z=3)
@@ -105,15 +105,15 @@ def EL13(pdf):
     txt(ax, -0.62, (g + z1) / 2, f"visor más alto a {z1 - g - 0.3:.2f}\nsobre el terreno", fs=3.8, rot=90, color="#444")
     leader(ax, (W + 0.325, 1.95), (1.45, 2.0), "acometida: aérea o subterránea,\nsegún la distribuidora", fs=4.4); leader(ax, (W / 2, g - 0.12), (1.3, g - 0.12), "5 alimentadores a TA + 1 a TSC,\ntubos PVC ced. 40 bajo piso", fs=4.4)
     txt(ax, 2.2, 0.06, "NPT ±0.00", fs=3.8, color="#666")
-    dtitle(fr, 0.7, 5.72, 1, "CENTRO DE MEDICIÓN — ELEVACIÓN (PARED NORTE)", "1:30", "6 medidores: 5 apartamentos + servicios comunes", fs=7.0)
+    dtitle(fr, 0.7, 5.72, 1, "CENTRO DE MEDICIÓN — ELEVACIÓN (FACHADA ORIENTE)", "1:30", "6 medidores: 5 apartamentos + servicios comunes", fs=7.0)
     # 2. sección por la franja norte
-    ax = sax(fig, 6.6, 6.25, (-1.2, 1.35), (g - 0.25, 2.25), 30)
-    rect(ax, -1.2, g - 0.25, 1.35, g, fc="#f1eadc", ec="k", lw=0.4, z=2)
-    rect(ax, 0.0, g, 0.15, 2.25, fc="white", ec="k", lw=0.6, z=3, hatch="////"); rect(ax, -0.60 - 0.15, g, -0.60, 2.50 + g, fc="white", ec="k", lw=0.6, z=3, hatch="////")
+    ax = sax(fig, 6.6, 6.25, (-1.6, 1.35), (g - 0.25, 2.25), 30)
+    rect(ax, -1.6, g - 0.25, 1.35, g, fc="#f1eadc", ec="k", lw=0.4, z=2)
+    rect(ax, 0.0, g, 0.15, 2.25, fc="white", ec="k", lw=0.6, z=3, hatch="////"); line(ax, [(-RET, g - 0.25), (-RET, g + 0.55)], c="#333", lw=0.6, ls=(0, (10, 3, 2, 3)), z=3)
     rect(ax, -0.18, z0, 0.0, z1, fc="#c9cdd1", ec="k", lw=0.8, z=4); rect(ax, 0.15, g, 1.35, 0.0, fc="#ddd", ec="k", lw=0.4, z=2)
-    dim(ax, (-0.60, 2.13), (0.0, 2.13), 0.0, "0.60", fs=4.6); dim(ax, (-0.60, 0.75), (-0.18, 0.75), 0.0, "0.42 libre", fs=4.0)
-    txt(ax, -0.98, 1.2, "tapia\nlindero", fs=3.8); txt(ax, 0.75, 1.5, "apto. C\n(baño)", fs=4.2, color="#555"); txt(ax, -0.30, g + 0.12, "franja norte", fs=3.6, color="#555")
-    dtitle(fr, 6.5, 5.72, 2, "SECCIÓN POR LA FRANJA NORTE", "1:30", "espacio de trabajo disponible", fs=7.0)
+    dim(ax, (-RET, 2.13), (0.0, 2.13), 0.0, f"{RET:.2f}", fs=4.6); dim(ax, (-RET, 0.75), (-0.18, 0.75), 0.0, f"{RET - 0.18:.2f} libre", fs=4.0)
+    txt(ax, -RET - 0.02, g + 0.68, "lindero", fs=3.6, color="#555"); txt(ax, 0.75, 1.5, "apto. C\n(baño)", fs=4.2, color="#555"); txt(ax, -RET / 2, g + 0.12, "retiro oriente", fs=3.6, color="#555")
+    dtitle(fr, 6.5, 5.72, 2, "SECCIÓN POR EL RETIRO ORIENTE", "1:30", "espacio de trabajo disponible", fs=7.0)
     # 3. varilla de tierra
     ax = sax(fig, 10.3, 6.1, (-0.9, 1.5), (-2.75, 0.45), 30)
     rect(ax, -0.9, -2.75, 1.5, 0.0, fc="#f1eadc", ec="none", z=1); line(ax, [(-0.9, 0.0), (1.5, 0.0)], c="k", lw=0.6, z=3)
@@ -141,8 +141,8 @@ def EL13(pdf):
     notes(fr, 13.9, 10.45, [
         "NOTAS",
         "1. Ubicación sujeta a la aprobación de la distribuidora (AES-CAESS): pide medidores accesibles y legibles sin entrar al inmueble.",
-        "2. La franja norte mide 0.60 m y el gabinete sobresale 0.18 m: quedan 0.42 m libres. El NEC 110.26 pide 0.90 m de fondo. Si la distribuidora no acepta la excepción, el centro de medición vuelve a la fachada de la Av. Santiago o se abre un nicho en el muro.",
-        "3. Acceso por la franja desde la avenida: dejar portón con llave maestra de la distribuidora.",
+        f"2. Rev. M: el gabinete va en la fachada oriente, bajo la ventana V-9. El retiro mide {RET:.2f} m en ese punto y el gabinete sobresale 0.18 m: quedan {RET - 0.18:.2f} m libres dentro del lote, más la acera de la avenida. El NEC 110.26 pide 0.90 m de fondo.",
+        "3. Los medidores se leen desde la acera de la Av. Santiago, sin entrar al inmueble. El retiro oriente queda abierto frente al gabinete.",
         "4. Medidores entre 0.60 y 1.80 m sobre el terreno. Gabinete NEMA 3R, con barras de neutro y de tierra.",
         "5. Varillas en línea a lo largo del retiro oriente, separadas 2.50 m (no menos que el largo de la varilla). Medir la resistencia antes de conectar; si pasa de 10 Ω, agregar varillas o tratar el suelo.",
         "6. Unir a la malla: tubería metálica de agua, acero de la escalera y gabinete de telecomunicaciones (EL-07).",

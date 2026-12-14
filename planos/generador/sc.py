@@ -341,7 +341,7 @@ def A32(pdf):
     dtitle(fr, 9.55, 1.64, 5, "C-01 · cocina (muro norte)", "1:50", None, fs=6.4)
     notes(fr, 13.55, 3.72, [
         "APARTAMENTO C (REV. L)",
-        f"1. {tot:.1f} m² útiles a NPT ±0.00, con 2.45 m libres bajo vigas. Entrada por el pasaje (P-9, 3 gradas) y salida sin gradas al patio (P-10), que comunica con el vestíbulo.",
+        f"1. {tot:.1f} m² útiles a NPT ±0.00, con 2.45 m libres bajo vigas. Entrada por el ochave (P-9, 3 gradas) y salida sin gradas al patio (P-10), que comunica con el vestíbulo.",
         "2. Muros de bloque de 15 cm con repello en ambas caras hacia el estacionamiento. Ventanas con antepecho 0.90 y reja; V-9 alta en el baño.",
         "3. Baño: ducha de 1.10 × 1.50 con mampara, torre lavadora-secadora, calentador instantáneo (CI) y cielo de tablayeso RH a +2.30 que oculta las tuberías de los baños del apto. B.",
         "4. Cocina de 2.90 m con refrigeradora, fregadero, cocina eléctrica 240 V y campana recirculante; barra de 1.40 m con 3 bancos. Clóset de blancos y abrigos en la sala.",

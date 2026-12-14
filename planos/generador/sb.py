@@ -45,7 +45,7 @@ def A10(pdf):
             if o["host"][0] == "S" and o["kind"] == "V": tagv(ax, (o["a"] + o["b"]) / 2, z0 + o["head"] + 0.32, o["tag"], r=0.22, fs=3.6)
     for o in m.openings("PB"):
         if o["host"][0] == "S": tagp(ax, (o["a"] + o["b"]) / 2, o["head"] + 0.30, o["tag"], r=0.2, fs=3.4)
-    txt(ax, 22.55, -1.02, "3 gradas", fs=3.4, color="#444")          # Rev. L: puerta del apto. C
+    txt(ax, 24.85, -1.02, "3 gradas", fs=3.4, color="#444")          # Rev. M: puerta del apto. C en el ochave
     dtitle(fr, 0.6, 1.62, 1, "FACHADA SUR", "1:75", "vista desde el Pje. Quinta Amalia")
     notes(fr, 0.8, 10.55, ["MATERIALES Y ACABADOS EXTERIORES"] + MAT[:4], fs=5.5, width=100)
     notes(fr, 8.9, 10.38, MAT[4:] + ["Colores definitivos según muestra aprobada por el propietario."], fs=5.5, width=100)
@@ -55,7 +55,7 @@ def A11(pdf):
     fig, fr = page("A-11", "Fachadas oriente y poniente", "1:75")
     ax = sax(fig, 0.7, 2.05, (-0.6, 13.9), (-1.4, 11.6), 75)
     import ent
-    zav = lambda y_: m.terrain(m.xle(y_), y_)                                                  # Rev. K: Av. Santiago sube ≈ 3 % al norte
+    zav = lambda y_: m.terrain(m.xac(y_), y_)                                                  # Rev. K: Av. Santiago sube ≈ 3 % al norte
     ent.earth_profile(ax, [(y_ / 10, zav(y_ / 10)) for y_ in range(-5, 139)], d=0.45, zo=7.8)
     for y_ in (0.6, 12.6): lvl_plan(ax, y_, zav(y_) - 0.30, f"acera −{-zav(y_):.2f}", fs=4.0)
     elev.facade_east(ax); pergola_elev(ax, "y")
@@ -65,6 +65,7 @@ def A11(pdf):
         for o in m.openings(lv):
             if o["host"][0] == "E" and o["kind"] == "V": tagv(ax, (o["a"] + o["b"]) / 2, z0 + o["head"] + 0.30, o["tag"], r=0.22, fs=3.6)
     txt(ax, 11.3, 10.6, "ala A y escalera (al fondo)", fs=4.2, color="#666")
+    txt(ax, (m.CM_E[0] + m.CM_E[1]) / 2, elev.CM_Z[0] - 0.20, "centro de medición", fs=3.4)
     for o in m.openings("PB"):                                           # Rev. L: ventanas del apto. C
         if o["host"][0] == "E" and o["kind"] == "V": tagv(ax, (o["a"] + o["b"]) / 2, o["head"] + 0.30, o["tag"], r=0.22, fs=3.6)
     dtitle(fr, 0.6, 1.62, 1, "FACHADA ORIENTE", "1:75", "vista desde Av. Santiago")
@@ -76,7 +77,7 @@ def A11(pdf):
     txt(ax2, 7.0, 5.0, "MURO CIEGO EN COLINDANCIA\n(sin ventanas, Art. VI.5 OPAMSS)\nrepello + pintura M-1", fs=5.2, color="#333")
     txt(ax2, 7.0, 1.2, "tapia de colindancia h = 2.50 (delante, en trazos)", fs=4.2, color="#555")
     dtitle(fr, 8.65, 1.62, 2, "FACHADA PONIENTE", "1:75", "colindancia")
-    notes(fr, 0.8, 10.55, ["NOTAS: ventanas del oriente V-8 (dormitorio principal B) y V-9 (baño común B y baño del apto. C, altas); en planta baja, V-13 y V-14 del apto. C con antepecho 0.90 y reja. El centro de medición (5 + 1) queda en la pared norte, a la vuelta de la esquina nororiente (ver fachada norte). La fachada oriente da al retiro hacia Av. Santiago (no es colindancia)."], fs=5.5, width=150)
+    notes(fr, 0.8, 10.55, ["NOTAS: ventanas del oriente V-8 (dormitorio principal B) y V-9 (baño común B y baño del apto. C, altas); en planta baja, V-13 y V-14 del apto. C con antepecho 0.90 y reja. El centro de medición (5 + 1) queda en esta fachada, bajo la V-9 de planta baja (Rev. M). La fachada oriente da al retiro hacia Av. Santiago (no es colindancia)."], fs=5.5, width=150)
     save(pdf, fig)
 
 def A12(pdf):
@@ -85,7 +86,6 @@ def A12(pdf):
     ground(ax, 2.7, 27.4)
     elev.facade_north(ax)
     elev.level_marks(ax, 26.85, "L")
-    txt(ax, (m.CM_N[0] + m.CM_N[1]) / 2, elev.CM_Z[1] + 0.22, "centro de medición", fs=3.6)
     txt(ax, 5.5, 6.0, "ALA A\n(colindancia\nnorte, ciega)", fs=4.8); txt(ax, 22.4, 6.0, "ALA B\n(colindancia\nnorte, ciega)", fs=4.8)
     txt(ax, 13.0, 10.75, "patio: escalera abierta al centro (sube a la azotea)", fs=4.6, color="#333")
     dtitle(fr, 0.6, 1.62, 1, "FACHADA NORTE", "1:75", "vista desde la colindancia norte (tapia en trazos)")
