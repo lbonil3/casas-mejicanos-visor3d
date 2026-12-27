@@ -93,3 +93,7 @@ python3 hacer_planos.py revisar          # revisión automática: textos fuera d
 ## Comprobado
 
 El 5 de diciembre de 2026 se regeneró todo desde esta carpeta, con los tres pasos de arriba. Los dos PDF salieron con 125 hojas y el mismo texto que los entregados, el Excel con el mismo total (US$ 627,996) y la revisión automática limpia en los dos formatos.
+
+## Opción D
+
+La alternativa de edificio mixto de esquina (local, estacionamiento y seis apartamentos) tiene su propio juego de planos y generador en [`opcion-d`](opcion-d).
