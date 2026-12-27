@@ -68,6 +68,12 @@ Además del visor de las tres casas, el sitio publica la alternativa de **edific
 
 Los archivos están en `public/ar/` y `public/apartamentos/`; Vite los copia tal cual a `dist/`, así que no cambian el build del visor de las casas.
 
+## Opción D: edificio mixto de esquina
+
+Otra alternativa para el mismo lote: local comercial de esquina y estacionamiento en planta baja, y seis apartamentos
+de dos dormitorios en dos niveles. El juego de 25 hojas y su generador están en [`planos/opcion-d`](planos/opcion-d).
+Es un anteproyecto; todavía no está en el visor 3D.
+
 ## Qué se puede hacer en el visor
 
 - Orbitar, hacer zoom y desplazar, con botones en pantalla (acercar, alejar, girar, flechas) y vistas frente, atrás, izquierda, derecha, arriba e isométrica.
